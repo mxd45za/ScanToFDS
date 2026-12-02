@@ -1,0 +1,8 @@
+{
+  "checkpoints": [
+    {
+      "sha256": "f8c788172d4062abe2f648d7374e741bd446f30c9e8948d6d3328eabfad60d6e",
+      "reason": "User corrected B to a chair with a computer on it. The previous B=table supervision is invalid; do not use this checkpoint or its predictions/FDS as current results."
+    }
+  ]
+}

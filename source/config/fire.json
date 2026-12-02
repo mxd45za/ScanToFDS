@@ -1,0 +1,49 @@
+{
+  "materials": {
+    "MAT_PINE": {
+      "source_urls": [
+        "https://github.com/firemodels/fds/blob/FDS-6.11.1/Validation/Aalto_Woods/FDS_Input_Files/pine.txt",
+        "https://github.com/firemodels/fds/blob/FDS-6.11.1/Validation/Aalto_Woods/FDS_Input_Files/common.txt"
+      ],
+      "note": "采用 FDS Aalto Woods 验证算例的干松木热物性和主热解反应。木材分解质量的 84% 作为等效气相燃料，16% 留为炭。省略水分蒸发和炭氧化。把原算例燃料气的 13850 kJ/kg 写入 MATL，以保留等效燃烧热。",
+      "fds": [
+        "&MATL ID='MAT_PINE', FYI='Aalto dry pine; propane surrogate', DENSITY=493., EMISSIVITY=0.9, CONDUCTIVITY_RAMP='PYRO_PINE_K', SPECIFIC_HEAT_RAMP='PYRO_PINE_CP', N_REACTIONS=1, A(1)=1.80E11, E(1)=1.85E5, N_S(1)=1.89, HEAT_OF_REACTION(1)=140., SPEC_ID(1,1)='PROPANE', NU_SPEC(1,1)=0.84, HEAT_OF_COMBUSTION(1,1)=13850., MATL_ID(1,1)='PYRO_PINE_CHAR', NU_MATL(1,1)=0.16, ALLOW_SHRINKING=.FALSE., ALLOW_SWELLING=.FALSE. /",
+        "&MATL ID='PYRO_PINE_CHAR', FYI='Aalto char with oxidation omitted', DENSITY=104., EMISSIVITY=0.84, CONDUCTIVITY_RAMP='PYRO_CHAR_K', SPECIFIC_HEAT_RAMP='PYRO_CHAR_CP', ALLOW_SHRINKING=.FALSE., ALLOW_SWELLING=.FALSE. /",
+        "&RAMP ID='PYRO_PINE_K', T=20., F=0.1 /",
+        "&RAMP ID='PYRO_PINE_K', T=300., F=0.2 /",
+        "&RAMP ID='PYRO_PINE_CP', T=30., F=0.92 /",
+        "&RAMP ID='PYRO_PINE_CP', T=230., F=1.8 /",
+        "&RAMP ID='PYRO_PINE_CP', T=800., F=4.308 /",
+        "&RAMP ID='PYRO_CHAR_K', T=20., F=0.115038 /",
+        "&RAMP ID='PYRO_CHAR_K', T=900., F=0.187198 /",
+        "&RAMP ID='PYRO_CHAR_CP', T=20., F=0.6823 /",
+        "&RAMP ID='PYRO_CHAR_CP', T=40., F=0.7947 /",
+        "&RAMP ID='PYRO_CHAR_CP', T=60., F=0.8887 /",
+        "&RAMP ID='PYRO_CHAR_CP', T=80., F=0.9684 /",
+        "&RAMP ID='PYRO_CHAR_CP', T=100., F=1.0368 /",
+        "&RAMP ID='PYRO_CHAR_CP', T=140., F=1.1478 /",
+        "&RAMP ID='PYRO_CHAR_CP', T=180., F=1.2344 /",
+        "&RAMP ID='PYRO_CHAR_CP', T=220., F=1.3041 /",
+        "&RAMP ID='PYRO_CHAR_CP', T=260., F=1.3617 /",
+        "&RAMP ID='PYRO_CHAR_CP', T=300., F=1.4106 /",
+        "&RAMP ID='PYRO_CHAR_CP', T=350., F=1.4627 /",
+        "&RAMP ID='PYRO_CHAR_CP', T=400., F=1.5074 /",
+        "&RAMP ID='PYRO_CHAR_CP', T=500., F=1.5820 /",
+        "&RAMP ID='PYRO_CHAR_CP', T=600., F=1.6440 /",
+        "&RAMP ID='PYRO_CHAR_CP', T=700., F=1.6982 /",
+        "&RAMP ID='PYRO_CHAR_CP', T=800., F=1.7474 /"
+      ]
+    },
+    "MAT_PU_FOAM": {
+      "source_urls": [
+        "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication1119v2.pdf#page=215",
+        "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication1119v2.pdf#page=303",
+        "https://github.com/firemodels/fds/blob/FDS-6.11.1/Manuals/FDS_User_Guide/FDS_User_Guide.tex"
+      ],
+      "note": "NIST SP 1119 Vol. II 表 K-3 和附录 L-3 的家具泡沫模拟参数。350°C 是热解速率参考温度，FDS 6.11.1 按 5°C/min 加热速率和 80°C 热解峰宽估计动力学。旧版 NU_FUEL 转为 NU_SPEC 并使用统一丙烷等效燃料。全块用均质泡沫近似，保留几何尺寸。报告数值是历史案例建模输入。",
+      "fds": [
+        "&MATL ID='MAT_PU_FOAM', FYI='NIST SP1119 v2 foam; FDS 6.11.1 reference-temperature kinetics', DENSITY=20., SPECIFIC_HEAT=1.4, CONDUCTIVITY=0.034, EMISSIVITY=0.9, N_REACTIONS=1, N_S(1)=1., REFERENCE_TEMPERATURE(1)=350., HEATING_RATE(1)=5., PYROLYSIS_RANGE(1)=80., SPEC_ID(1,1)='PROPANE', NU_SPEC(1,1)=1., HEAT_OF_REACTION(1)=1350., HEAT_OF_COMBUSTION(1,1)=25000., ALLOW_SHRINKING=.FALSE., ALLOW_SWELLING=.FALSE. /"
+      ]
+    }
+  }
+}

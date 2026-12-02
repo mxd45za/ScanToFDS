@@ -1,0 +1,209 @@
+{
+  "paper": "https://arxiv.org/abs/2206.04670",
+  "official_repository": "https://github.com/guochengqian/PointNeXt",
+  "official_revision": "b7ec10fd8b9acdb1c3b18e557f0d3465eb919164",
+  "openpoints_revision": "db31e0d94ede35bc672ef06d1b6e4073a9c269d5",
+  "model": "PointNeXt-S S3DIS Area5",
+  "checkpoint": {
+    "path": "model/next/model.pth",
+    "url": "https://drive.google.com/uc?export=download&id=1Setfhg4HRnzlQoQCtIODzf-TzhZEdOX4",
+    "bytes": 9606433,
+    "sha256": "95802f5c110e9fdd8baa65290654779234188358d3a9ab654d584f85d2bc8fb5"
+  },
+  "files": [
+    {
+      "path": "code/pointnext/models/backbone/pointnext.py",
+      "url": "https://raw.githubusercontent.com/guochengqian/openpoints/db31e0d94ede35bc672ef06d1b6e4073a9c269d5/models/backbone/pointnext.py",
+      "sha256": "7772c619267a965e156b01b739b4f58219db767e57768ae950f5dd640a6f84d6"
+    },
+    {
+      "path": "code/pointnext/models/segmentation/base_seg.py",
+      "url": "https://raw.githubusercontent.com/guochengqian/openpoints/db31e0d94ede35bc672ef06d1b6e4073a9c269d5/models/segmentation/base_seg.py",
+      "sha256": "2cad9a1aa75f17736f39e423d5f2bd1ec01c08cc46c66f051f03dd819314a1f4"
+    },
+    {
+      "path": "code/pointnext/models/layers/conv.py",
+      "url": "https://raw.githubusercontent.com/guochengqian/openpoints/db31e0d94ede35bc672ef06d1b6e4073a9c269d5/models/layers/conv.py",
+      "sha256": "eadd5c38d77ea1a1c19b16e040faa13e52ef0089f783f0c39d06a9df75999eaa"
+    },
+    {
+      "path": "code/pointnext/models/layers/norm.py",
+      "url": "https://raw.githubusercontent.com/guochengqian/openpoints/db31e0d94ede35bc672ef06d1b6e4073a9c269d5/models/layers/norm.py",
+      "sha256": "6802726cee32ac86f6749e3b66ef87bd4ad1c9a5d493e47db48b8557c5556c3e"
+    },
+    {
+      "path": "code/pointnext/models/layers/activation.py",
+      "url": "https://raw.githubusercontent.com/guochengqian/openpoints/db31e0d94ede35bc672ef06d1b6e4073a9c269d5/models/layers/activation.py",
+      "sha256": "246a85ff9e13ab216e607124bdf9264d2d2f9892f5e35db7d15d7695c1d4d817"
+    },
+    {
+      "path": "code/pointnext/models/layers/local_aggregation.py",
+      "url": "https://raw.githubusercontent.com/guochengqian/openpoints/db31e0d94ede35bc672ef06d1b6e4073a9c269d5/models/layers/local_aggregation.py",
+      "sha256": "f41110a05ffed370930c6ca1257389423754697dd546fb2bc5e78d7820a52b3d"
+    },
+    {
+      "path": "code/pointnext/models/layers/group.py",
+      "url": "https://raw.githubusercontent.com/guochengqian/openpoints/db31e0d94ede35bc672ef06d1b6e4073a9c269d5/models/layers/group.py",
+      "sha256": "25fd9d8998d5965971bfde76264210065d7ee5116775653d0ef64ffa9a63745e"
+    },
+    {
+      "path": "code/pointnext/models/layers/subsample.py",
+      "url": "https://raw.githubusercontent.com/guochengqian/openpoints/db31e0d94ede35bc672ef06d1b6e4073a9c269d5/models/layers/subsample.py",
+      "sha256": "dc2b3b332c29a1249394526bbf8c666aa7d2b54bc1742a80b2185263d5e4abd9"
+    },
+    {
+      "path": "code/pointnext/models/layers/upsampling.py",
+      "url": "https://raw.githubusercontent.com/guochengqian/openpoints/db31e0d94ede35bc672ef06d1b6e4073a9c269d5/models/layers/upsampling.py",
+      "sha256": "c45c6e9771a419e775839a647dab53bd5098546ecce6dcd269a7002078d99a73"
+    },
+    {
+      "path": "code/pointnext/transforms/point_transformer_gpu.py",
+      "url": "https://raw.githubusercontent.com/guochengqian/openpoints/db31e0d94ede35bc672ef06d1b6e4073a9c269d5/transforms/point_transformer_gpu.py",
+      "sha256": "46dd9943205b9e9ca83f9dfd245f0be1d419b2b431a4bbdaf06df8dc0b050510"
+    },
+    {
+      "path": "code/pointnext/dataset/s3dis/s3dis.py",
+      "url": "https://raw.githubusercontent.com/guochengqian/openpoints/db31e0d94ede35bc672ef06d1b6e4073a9c269d5/dataset/s3dis/s3dis.py",
+      "sha256": "0443fbc02c66272a0863e11e28a4a522ed6b9a2a5efeeda999db57f0fd8c0419"
+    },
+    {
+      "path": "code/pointnext/cpp/pointnet2_batch/src/ball_query_gpu.cu",
+      "url": "https://raw.githubusercontent.com/guochengqian/openpoints/db31e0d94ede35bc672ef06d1b6e4073a9c269d5/cpp/pointnet2_batch/src/ball_query_gpu.cu",
+      "sha256": "c8f4b27abd9ea23489764e441e5141ce18b4f572baf7ed900614fc6a2d56ed11"
+    },
+    {
+      "path": "code/pointnext/cpp/pointnet2_batch/src/sampling_gpu.cu",
+      "url": "https://raw.githubusercontent.com/guochengqian/openpoints/db31e0d94ede35bc672ef06d1b6e4073a9c269d5/cpp/pointnet2_batch/src/sampling_gpu.cu",
+      "sha256": "5a898832473b159a35e12fa4c639435f37588ffc0a989229694da8d1568f76e5"
+    },
+    {
+      "path": "code/pointnext/cpp/pointnet2_batch/src/interpolate_gpu.cu",
+      "url": "https://raw.githubusercontent.com/guochengqian/openpoints/db31e0d94ede35bc672ef06d1b6e4073a9c269d5/cpp/pointnet2_batch/src/interpolate_gpu.cu",
+      "sha256": "4e16680f4fdc95de527cb5093c42306b6eb67ae31c1cbd30b321c6ae62bc56d2"
+    },
+    {
+      "path": "code/pointnext/LICENSE",
+      "url": "https://raw.githubusercontent.com/guochengqian/openpoints/db31e0d94ede35bc672ef06d1b6e4073a9c269d5/LICENSE",
+      "sha256": "76d8a6f3be50aa4fda8dc251bafd464d636bb13f0521b9417f160cabc842660b"
+    },
+    {
+      "path": "code/pointnext/cfgs/s3dis/pointnext-s.yaml",
+      "url": "https://raw.githubusercontent.com/guochengqian/PointNeXt/b7ec10fd8b9acdb1c3b18e557f0d3465eb919164/cfgs/s3dis/pointnext-s.yaml",
+      "sha256": "40fa63493b2a55b59cf4a20cb51a08dcced7d7610b2d29ec117a78d2d6fb36b6"
+    },
+    {
+      "path": "code/pointnext/cfgs/s3dis/default.yaml",
+      "url": "https://raw.githubusercontent.com/guochengqian/PointNeXt/b7ec10fd8b9acdb1c3b18e557f0d3465eb919164/cfgs/s3dis/default.yaml",
+      "sha256": "872b753be53327411c2d2a038bb6b41211a9b2517d7063f11093b8fcf6671fc8"
+    },
+    {
+      "path": "code/pointnext/examples/segmentation/main.py",
+      "url": "https://raw.githubusercontent.com/guochengqian/PointNeXt/b7ec10fd8b9acdb1c3b18e557f0d3465eb919164/examples/segmentation/main.py",
+      "sha256": "628d79ac9d0fc6e38d35dcf0e9ec4eaaa8257450d70cf63f5d42c8516e476956"
+    },
+    {
+      "path": "code/pointnext/dataset/data_util.py",
+      "url": "https://raw.githubusercontent.com/guochengqian/openpoints/db31e0d94ede35bc672ef06d1b6e4073a9c269d5/dataset/data_util.py",
+      "sha256": "d536ba7f77a4962c23b5488afe1366bf737b21a389f621c038f0c790ce8e4e72"
+    },
+    {
+      "path": "code/pointnext/cpp/pointnet2_batch/src/cuda_utils.h",
+      "url": "https://raw.githubusercontent.com/guochengqian/openpoints/db31e0d94ede35bc672ef06d1b6e4073a9c269d5/cpp/pointnet2_batch/src/cuda_utils.h",
+      "sha256": "7ace0019cea06178a57b275d3b1086b26cd5d0c83d646e8b8ae70c530e9e7bca"
+    }
+  ],
+  "cpu_port_status": "strict_loaded_and_complete_one_pass_office_cpu_forward",
+  "cpu_port": {
+    "bridge": "code/pointnext_cpu.py",
+    "bridge_sha256": "e9100b3c100554474abd99e19b496ea3226518a7ed20303f6869b6e7e4a01a14",
+    "adapter": "code/predict_next.py",
+    "adapter_sha256": "dbd9adea82b522b6a36902a2b18e2f9bcbbe0fa20ae4e7c127eba4c91da41f9a",
+    "attribution": "Official Guocheng Qian et al. PointNeXt/OpenPoints sources and complete author checkpoint; local inference-only CPU geometry operator bridge",
+    "changes": [
+      "Original source files remain byte-identical to recorded author revisions.",
+      "Private registry/build shim avoids importing unrelated CUDA model families.",
+      "Unused sklearn FactorAnalysis and easydict imports are omitted in memory; an attribute dict replaces EasyDict.",
+      "Unused distutils.command.build import is omitted in memory for Python 3.12.",
+      "FPS starts at index 0, preserves the CUDA binary-reduction tree's bit-reversed thread tie priority; geometry uses float32 direct squared differences.",
+      "Ball query selects first K points in INPUT ORDER with squared distance strictly below radius squared, and fills with first valid point.",
+      "Grouping uses torch.gather; three-NN uses stable distance/index ordering and Euclidean inverse-distance interpolation with 1e-8 epsilon.",
+      "No architecture, channel, layer, weight, batch-norm statistic, radius or point-count parameter is altered.",
+      "Inference only; no GPU numerical parity claim and no training/backward validation."
+    ],
+    "operator_fixtures": {
+      "passed": 9,
+      "scope": "FPS scalar reduction tree; FPS exact tie counterexample; ball input-order/boundary/padding; float32 radius-square diagonal boundary; empty ball; grouping; interpolation; singleton; preprocessing",
+      "gpu_parity_tested": false
+    },
+    "gpu_numerical_parity_tested": false,
+    "checkpoint_strict_keys": 114,
+    "missing_keys": [],
+    "unexpected_keys": [],
+    "full_scene_report": "test/next_office/report.json",
+    "full_scene_actual_network_points": 54566,
+    "raw_vertices_mapped": 780337,
+    "benchmark_protocol": "single deterministic representative per 4cm voxel; not author multi-voxel benchmark",
+    "classes": [
+      "ceiling",
+      "floor",
+      "wall",
+      "beam",
+      "column",
+      "window",
+      "door",
+      "table",
+      "chair",
+      "sofa",
+      "bookcase",
+      "board",
+      "clutter"
+    ],
+    "license": "MIT",
+    "confidence": "max softmax, not calibrated accuracy",
+    "label_mapping_corrector": {
+      "path": "code/relabel_next.py",
+      "sha256": "dfa53b05e02f9122891792a0f75fb942927f3779c5b395983618413051a00dc0"
+    }
+  },
+  "label_mapping_evidence": {
+    "mapping": "released_s3dis_traditional_numeric_order",
+    "index_names": [
+      "ceiling",
+      "floor",
+      "wall",
+      "beam",
+      "column",
+      "window",
+      "door",
+      "table",
+      "chair",
+      "sofa",
+      "bookcase",
+      "board",
+      "clutter"
+    ],
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/guochengqian/openpoints/db31e0d94ede35bc672ef06d1b6e4073a9c269d5/dataset/semantic_kitti/utils/meta/class_names.txt",
+        "evidence": "The collected annotation class list enumerates table=7 chair=8 sofa=9 bookcase=10."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/guochengqian/openpoints/db31e0d94ede35bc672ef06d1b6e4073a9c269d5/dataset/semantic_kitti/utils/data_prepare_s3dis.py",
+        "evidence": "gt_class2label enumerates that class_names.txt and writes numeric labels from annotation object names."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/guochengqian/openpoints/db31e0d94ede35bc672ef06d1b6e4073a9c269d5/dataset/s3dis/s3dis.py",
+        "evidence": "Actual class2color insertion order is table,chair,sofa,bookcase at indices7..10; cmap is list(class2color.values()). Npy labels are loaded unchanged. The classes display list conflicts with this actual indexing."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/guochengqian/PointNeXt/b7ec10fd8b9acdb1c3b18e557f0d3465eb919164/examples/segmentation/main.py",
+        "evidence": "The author's actual prediction visualization indexes cfg.cmap[pred,:], not the conflicting classes display list."
+      },
+      {
+        "url": "https://drive.google.com/uc?export=download&id=1EYOflxGaoJPquGD5sJSb347166BVs0Zo",
+        "evidence": "Companion training log identifies seed1742, best checkpoint epoch73/validation62.68 and full test64.22, matching this checkpoint. Log prints numeric IoU array without an independent class-name header; it is supporting provenance, not alone proof of class names."
+      }
+    ],
+    "limitation": "No GT, model logits, learned parameter, numerical prediction ID or confidence is altered. The upstream conflicting display list is preserved unchanged in official source copies."
+  }
+}

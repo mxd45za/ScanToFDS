@@ -1,0 +1,240 @@
+{
+  "schema": "shared_structured_fds_engine_copy_v1",
+  "created_utc": "2026-10-27T12:19:26.697998+00:00",
+  "source_project_read_only": "D:\\_神经网络",
+  "isolated_project": "D:\\_神经网络2",
+  "modules": [
+    {
+      "module": "geometry",
+      "source": "D:\\_神经网络\\code\\geometry.py",
+      "source_sha256": "059c75bc98a7b8819e9c8ebfa4a3d585e119b17b71f1049964fa91fd6012cc0f",
+      "target": "D:\\_神经网络2\\code\\geom\\geometry.py",
+      "target_sha256": "059c75bc98a7b8819e9c8ebfa4a3d585e119b17b71f1049964fa91fd6012cc0f",
+      "necessary_changes": [],
+      "numeric_fitting_parameters_changed": false
+    },
+    {
+      "module": "shell",
+      "source": "D:\\_神经网络\\code\\shell.py",
+      "source_sha256": "9f5c2d137a5bd26bceb23cef381cbcc380840709b9ebd07ddfba34b19cd7c861",
+      "target": "D:\\_神经网络2\\code\\geom\\shell.py",
+      "target_sha256": "6a2ea128288f2e32ec4711fb2befbdcfc2b5da1c2dd43e9f6cca8f59332a2c41",
+      "necessary_changes": [
+        "ROOT parents[1] -> parents[2] for code/geom in isolated second project",
+        "model/revoked.json -> model/fit/revoked.json"
+      ],
+      "numeric_fitting_parameters_changed": false
+    },
+    {
+      "module": "outline",
+      "source": "D:\\_神经网络\\code\\outline.py",
+      "source_sha256": "9ed4dd096a2bd86aeeb39ddcbad38bc4eafd33671be9f3e3b0187bbb20cb59df",
+      "target": "D:\\_神经网络2\\code\\geom\\outline.py",
+      "target_sha256": "9ed4dd096a2bd86aeeb39ddcbad38bc4eafd33671be9f3e3b0187bbb20cb59df",
+      "necessary_changes": [],
+      "numeric_fitting_parameters_changed": false
+    },
+    {
+      "module": "levels",
+      "source": "D:\\_神经网络\\code\\levels.py",
+      "source_sha256": "c337f5458750301dbf303f9312189a76aa57946c8113b15f4762b8fe7fcba36b",
+      "target": "D:\\_神经网络2\\code\\geom\\levels.py",
+      "target_sha256": "c337f5458750301dbf303f9312189a76aa57946c8113b15f4762b8fe7fcba36b",
+      "necessary_changes": [],
+      "numeric_fitting_parameters_changed": false
+    },
+    {
+      "module": "build200",
+      "source": "D:\\_神经网络\\code\\build200.py",
+      "source_sha256": "a1bbfa276f19d1e223779585938434b236ddf3acf3f02c7d982da9088d34e339",
+      "target": "D:\\_神经网络2\\code\\geom\\build200.py",
+      "target_sha256": "fb7f2e8a95c43dac467babffd040e3901580e4de00ea52c1200c15eb3401964e",
+      "necessary_changes": [
+        "ROOT parents[1] -> parents[2] for code/geom in isolated second project",
+        "model/revoked.json -> model/fit/revoked.json"
+      ],
+      "numeric_fitting_parameters_changed": false
+    },
+    {
+      "module": "objects200",
+      "source": "D:\\_神经网络\\code\\objects200.py",
+      "source_sha256": "0482b4cf02712e65b6f9d340e174d93825f058e1002370b612f4070f3829ff2a",
+      "target": "D:\\_神经网络2\\code\\geom\\objects200.py",
+      "target_sha256": "0482b4cf02712e65b6f9d340e174d93825f058e1002370b612f4070f3829ff2a",
+      "necessary_changes": [],
+      "numeric_fitting_parameters_changed": false
+    },
+    {
+      "module": "interior",
+      "source": "D:\\_神经网络\\code\\interior.py",
+      "source_sha256": "5d31249486ce44dcb3ecf8c63ad5600aaaf14f399f6b3036f9151c8bcbdf009e",
+      "target": "D:\\_神经网络2\\code\\geom\\interior.py",
+      "target_sha256": "f8c03d73a47efec4db1fbe75d1e75b8eef918d9527affe1b64304f309f7e3869",
+      "necessary_changes": [
+        "ROOT parents[1] -> parents[2] for code/geom in isolated second project",
+        "model/revoked.json -> model/fit/revoked.json"
+      ],
+      "numeric_fitting_parameters_changed": false
+    },
+    {
+      "module": "desks",
+      "source": "D:\\_神经网络\\code\\desks.py",
+      "source_sha256": "8085a5bc55fba5c198daf685296ee081ab4d768e9a2615d395670db23c7507bd",
+      "target": "D:\\_神经网络2\\code\\geom\\desks.py",
+      "target_sha256": "3865d19c24046958afb73c5993595c0716eda4598ca56a523d29194fd0d7b72b",
+      "necessary_changes": [
+        "ROOT parents[1] -> parents[2] for code/geom in isolated second project"
+      ],
+      "numeric_fitting_parameters_changed": false
+    },
+    {
+      "module": "repair",
+      "source": "D:\\_神经网络\\code\\repair.py",
+      "source_sha256": "09f0408b5076534ba4f11886cadb838e3234df0c78eb24b21f78e7e68e98cbed",
+      "target": "D:\\_神经网络2\\code\\geom\\repair.py",
+      "target_sha256": "8f8af071cbeae01d90f0f6b7860041616397d079c1fd54027307e49937e871f2",
+      "necessary_changes": [
+        "ROOT parents[1] -> parents[2] for code/geom in isolated second project",
+        "model/revoked.json -> model/fit/revoked.json",
+        "model/support.npz -> model/fit/support.npz"
+      ],
+      "numeric_fitting_parameters_changed": false
+    },
+    {
+      "module": "support_net",
+      "source": "D:\\_神经网络\\code\\support_net.py",
+      "source_sha256": "2d93e39b21f3a3259627cab4c54ccc65c77cf7ad212b0a4fdaf1056046a369b0",
+      "target": "D:\\_神经网络2\\code\\geom\\support_net.py",
+      "target_sha256": "93573cc7183d3fba0db0cb4b692701277fb40802494a14a313d9cb56764918ec",
+      "necessary_changes": [
+        "ROOT parents[1] -> parents[2] for code/geom in isolated second project",
+        "model/support.npz -> model/fit/support.npz"
+      ],
+      "numeric_fitting_parameters_changed": false
+    },
+    {
+      "module": "support_fit",
+      "source": "D:\\_神经网络\\code\\support_fit.py",
+      "source_sha256": "def562a171e593def0faac68241b7e5ebd7e317edd36a44a5b5e8539b89cfe4e",
+      "target": "D:\\_神经网络2\\code\\geom\\support_fit.py",
+      "target_sha256": "cb565d03c4fd66ed453ed30082208aa5e9eea571edc8dbc512e8841e75457237",
+      "necessary_changes": [
+        "ROOT parents[1] -> parents[2] for code/geom in isolated second project"
+      ],
+      "numeric_fitting_parameters_changed": false
+    },
+    {
+      "module": "table_complete",
+      "source": "D:\\_神经网络\\code\\table_complete.py",
+      "source_sha256": "6ed4457075399fd0be7398f749d6e32bca71534fe82ac98df323c9f2042ec6ed",
+      "target": "D:\\_神经网络2\\code\\geom\\table_complete.py",
+      "target_sha256": "919a0bef4b3c6970056c60fc3eccbca371910fbac57835a5db71b4dee5906424",
+      "necessary_changes": [
+        "ROOT parents[1] -> parents[2] for code/geom in isolated second project"
+      ],
+      "numeric_fitting_parameters_changed": false
+    },
+    {
+      "module": "columns",
+      "source": "D:\\_神经网络\\code\\columns.py",
+      "source_sha256": "0e1d409270f846494d5c99eac8f374c09f756053cd246e699dfc5710c05f5f6e",
+      "target": "D:\\_神经网络2\\code\\geom\\columns.py",
+      "target_sha256": "1373680fce1674ff88b67a8fb034a297026b2cd1ae792e468038f5f9183e5895",
+      "necessary_changes": [
+        "ROOT parents[1] -> parents[2] for code/geom in isolated second project"
+      ],
+      "numeric_fitting_parameters_changed": false
+    },
+    {
+      "module": "column_semantic",
+      "source": "D:\\_神经网络\\code\\column_semantic.py",
+      "source_sha256": "5ef6ac59d9cc69bbc3f0fedd113f43c425a90528e4b27a9ac0a8a3baccbaae5f",
+      "target": "D:\\_神经网络2\\code\\geom\\column_semantic.py",
+      "target_sha256": "5ef6ac59d9cc69bbc3f0fedd113f43c425a90528e4b27a9ac0a8a3baccbaae5f",
+      "necessary_changes": [],
+      "numeric_fitting_parameters_changed": false
+    },
+    {
+      "module": "furniture",
+      "source": "D:\\_神经网络\\code\\furniture.py",
+      "source_sha256": "3be1befb93916d62355545ed165f544ae21d89551a1a0e584d8136966f24fcd9",
+      "target": "D:\\_神经网络2\\code\\geom\\furniture.py",
+      "target_sha256": "3be1befb93916d62355545ed165f544ae21d89551a1a0e584d8136966f24fcd9",
+      "necessary_changes": [],
+      "numeric_fitting_parameters_changed": false
+    },
+    {
+      "module": "chair_fit",
+      "source": "D:\\_神经网络\\code\\chair_fit.py",
+      "source_sha256": "fd8a2f5676dcfd7be15beb4d713d380d1c878bbb2ccc0625d00e4574644a8a8c",
+      "target": "D:\\_神经网络2\\code\\geom\\chair_fit.py",
+      "target_sha256": "fd8a2f5676dcfd7be15beb4d713d380d1c878bbb2ccc0625d00e4574644a8a8c",
+      "necessary_changes": [],
+      "numeric_fitting_parameters_changed": false
+    },
+    {
+      "module": "chair_instances",
+      "source": "D:\\_神经网络\\code\\chair_instances.py",
+      "source_sha256": "e427bab4a4c522c73d9f3d809a50a88cba7dd357c45d39aad58b7d0a3c603a76",
+      "target": "D:\\_神经网络2\\code\\geom\\chair_instances.py",
+      "target_sha256": "e427bab4a4c522c73d9f3d809a50a88cba7dd357c45d39aad58b7d0a3c603a76",
+      "necessary_changes": [],
+      "numeric_fitting_parameters_changed": false
+    },
+    {
+      "module": "table_supports",
+      "source": "D:\\_神经网络\\code\\table_supports.py",
+      "source_sha256": "8f732849cff25eab91b5046006afaf0872b7464165c36862f5f423903de0c43f",
+      "target": "D:\\_神经网络2\\code\\geom\\table_supports.py",
+      "target_sha256": "8f732849cff25eab91b5046006afaf0872b7464165c36862f5f423903de0c43f",
+      "necessary_changes": [],
+      "numeric_fitting_parameters_changed": false
+    },
+    {
+      "module": "elements",
+      "source": "D:\\_神经网络\\code\\elements.py",
+      "source_sha256": "95c26bc88acb36a20bbe3c92dae09192b01258ce5ace589bb0bf5807fadad239",
+      "target": "D:\\_神经网络2\\code\\geom\\elements.py",
+      "target_sha256": "8fe5732fbf5a5d467bb7964fba0255d0637818be251a09e312971f642b3382f4",
+      "necessary_changes": [
+        "ROOT parents[1] -> parents[2] for code/geom in isolated second project"
+      ],
+      "numeric_fitting_parameters_changed": false
+    },
+    {
+      "module": "fds_io",
+      "source": "D:\\_神经网络\\code\\fds_io.py",
+      "source_sha256": "ad1123250f9c7714224aa6899daf3fd713e544075e89895c7373e46fb6790029",
+      "target": "D:\\_神经网络2\\code\\geom\\fds_io.py",
+      "target_sha256": "ad1123250f9c7714224aa6899daf3fd713e544075e89895c7373e46fb6790029",
+      "necessary_changes": [],
+      "numeric_fitting_parameters_changed": false
+    }
+  ],
+  "fixed_auxiliary_support_model": [
+    {
+      "source": "D:\\_神经网络\\model\\support.npz",
+      "target": "D:\\_神经网络2\\model\\fit\\support.npz",
+      "bytes": 319997,
+      "sha256": "5fecaef876deb2f3952833dffc8acab4f87f082511cdfbd709c4f978caecc283"
+    },
+    {
+      "source": "D:\\_神经网络\\model\\support.json",
+      "target": "D:\\_神经网络2\\model\\fit\\support.json",
+      "bytes": 4469,
+      "sha256": "8e1d81a2d0b737fd4d549f62d0bbd4c9789f2acbc92f6a9a5b4a54454a44440f"
+    },
+    {
+      "source": "D:\\_神经网络\\model\\revoked.json",
+      "target": "D:\\_神经网络2\\model\\fit\\revoked.json",
+      "bytes": 315,
+      "sha256": "66199dfcb3b71994cad2496a805a79603173cee8a246b31f9030b80bc2a23dc3"
+    }
+  ],
+  "minimum_runtime_dependencies": [
+    "numpy",
+    "scipy"
+  ],
+  "optional_fds_executable": "Windows FDS executable is only used by root after generation; check=False in this engine",
+  "scope": "Same frozen numerical fitting rules for all model/scene combinations; no old cache or semantic backbone copied."
+}

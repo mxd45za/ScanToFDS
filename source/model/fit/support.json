@@ -1,0 +1,168 @@
+{
+  "schema": "support_occupancy_v1",
+  "classes": [
+    "leg_frame",
+    "panel_base",
+    "single_support",
+    "unknown"
+  ],
+  "architecture": "593-128-48-4 ReLU MLP",
+  "trainable_parameter_count": 82420,
+  "epochs_completed": 80,
+  "selected_epoch": 11,
+  "gradient_updates": 2400,
+  "initial_state_dict_sha256": "57d2f562792c02a0f71472c2a1fe9de4e5fbff50db76941b1c517421328c4e3c",
+  "selected_state_dict_sha256": "9b4939418a8449c311aa0f0dcce1b1d3e19d98f9663fc10c3075c15bdd22fb26",
+  "last_epoch_state_dict_sha256": "0b7178c71bb530d7e6ad2f402b3a120e55fbf769530b0eefd901f32f1b22676f",
+  "weights_changed_by_gradient_optimization": true,
+  "first_epoch_train_loss": 0.5609586452838605,
+  "last_epoch_train_loss": 2.3282347908288965e-05,
+  "selection": "minimum validation cross entropy before temperature calibration; no test-based model selection",
+  "calibration_temperature": 1.25,
+  "seed": 20261026,
+  "optimizer": "AdamW lr=.001 weight_decay=.003 batch128",
+  "torch_threads": 1,
+  "elapsed_seconds": 10.094070672988892,
+  "split_group_intersections": {
+    "train_validation": 0,
+    "train_test": 0,
+    "validation_test": 0
+  },
+  "synthetic_evaluation": {
+    "train": {
+      "sample_count": 3780,
+      "base_shape_count": 1260,
+      "class_counts": [
+        673,
+        693,
+        670,
+        1744
+      ],
+      "accuracy_synthetic_only": 0.9992063492063492,
+      "confusion_rows_true_cols_pred": [
+        [
+          673,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          693,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          670,
+          0
+        ],
+        [
+          0,
+          1,
+          2,
+          1741
+        ]
+      ],
+      "confident_non_unknown_fraction_synthetic_only": 0.5391534391534392,
+      "confident_non_unknown_precision_synthetic_only": 0.9990186457311089
+    },
+    "validation": {
+      "sample_count": 804,
+      "base_shape_count": 268,
+      "class_counts": [
+        135,
+        152,
+        149,
+        368
+      ],
+      "accuracy_synthetic_only": 0.9800995024875622,
+      "confusion_rows_true_cols_pred": [
+        [
+          131,
+          2,
+          0,
+          2
+        ],
+        [
+          0,
+          152,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          146,
+          3
+        ],
+        [
+          1,
+          3,
+          5,
+          359
+        ]
+      ],
+      "confident_non_unknown_fraction_synthetic_only": 0.5435323383084577,
+      "confident_non_unknown_precision_synthetic_only": 0.9794050343249427
+    },
+    "test": {
+      "sample_count": 816,
+      "base_shape_count": 272,
+      "class_counts": [
+        152,
+        146,
+        136,
+        382
+      ],
+      "accuracy_synthetic_only": 0.9840686274509803,
+      "confusion_rows_true_cols_pred": [
+        [
+          152,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          144,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          133,
+          3
+        ],
+        [
+          2,
+          1,
+          5,
+          374
+        ]
+      ],
+      "confident_non_unknown_fraction_synthetic_only": 0.5306372549019608,
+      "confident_non_unknown_precision_synthetic_only": 0.9815242494226328
+    }
+  },
+  "numpy_torch_probability_max_error": 4.470348358154297e-07,
+  "support_pth_sha256": "a4ac2dd127c4769107224a0b6b145f2fae22393e62511b746a4075cfa6194dfd",
+  "support_npz_sha256": "5fecaef876deb2f3952833dffc8acab4f87f082511cdfbd709c4f978caecc283",
+  "dataset_sha256": "1d393281b5e8709f6bcac9e7836f5098ec680d20dec78dc6965b2170f4cf7e2c",
+  "source_sha256": {
+    "train_support.py": "1d47a62d0d45152e52234f9c39c15478ca891eb5c10b82bcb6656a1874fda0a2",
+    "support_net.py": "2d93e39b21f3a3259627cab4c54ccc65c77cf7ad212b0a4fdaf1056046a369b0"
+  },
+  "lab_or_FDS_legs_used_as_ground_truth": false,
+  "PTv3_weights_changed": false,
+  "real_scan_accuracy_measured": false,
+  "limits": [
+    "Synthetic test shares generator families with training but uses disjoint base shape seeds.",
+    "Does not identify furniture, chair, computer or laboratory instruments.",
+    "A real crop may mix several objects and sit outside the training distribution.",
+    "A proposal cannot establish physical support or fill missing geometry without an explicit modeling assumption.",
+    "Unknown evidence must retain observed top/structure and avoid inventing four legs."
+  ]
+}

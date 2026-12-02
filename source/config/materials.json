@@ -1,0 +1,1342 @@
+{
+  "schema_version": 1,
+  "default_mode": "thermal",
+  "ht3d": {
+    "说明": "只有逐个确认了实心构造并选择参考材料的OBST才使用HT3D。体积对应完整OBST边界，使用前请核对实际尺寸。"
+  },
+  "说明": "几何占位和热层分别设置。表面参考层在SURF中声明THICKNESS和MATL_ID。实心构造需单独确认。材质、厚度和质量估算均为输入假设，点云提供几何。",
+  "units": {
+    "density": "kg/m3",
+    "specific_heat": "kJ/(kg K)",
+    "conductivity": "W/(m K)",
+    "emissivity": "dimensionless",
+    "thickness": "m",
+    "ignition_temperature": "degC",
+    "hrrpua": "kW/m2",
+    "ramp_time": "s since local ignition",
+    "heat_of_combustion": "kJ/kg"
+  },
+  "materials": {
+    "PU_FOAM": {
+      "name": "家具聚氨酯泡沫整体参考",
+      "density": 20.0,
+      "specific_heat": 1.4,
+      "conductivity": 0.034,
+      "emissivity": 0.9,
+      "heat_of_combustion": 25000.0,
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication1119v2.pdf",
+      "source_quality": "NIST SP 1119 Vol.II正式版(2011)，表K-1/K-3及附录L-3的FOAM输入参考值；不是本家具实测",
+      "notes": [
+        "rho、cp、k、HOC来自上述场景模拟所用材料值。emissivity=0.9另为项目参考假设。",
+        "仅提取热物性和燃烧热；不复制原算例的热解反应、参考温度或反应热。",
+        "可在有实物构造依据时单独选择这项参考材料；该参数没有重建木架、内部空腔或面料包覆层。",
+        "UPHOLSTERY_FIRE原有360摄氏度阈值和FSRI规定HRR曲线单独保留，不能称为这组泡沫参数的整沙发实验验证。"
+      ]
+    },
+    "CONCRETE": {
+      "name": "混凝土参考值",
+      "density": 2000.0,
+      "specific_heat": 0.9,
+      "conductivity": 1.0,
+      "emissivity": 0.95,
+      "source_url": "https://github.com/firemodels/fds/blob/b9b511aec2afe7a1705b64f3f1f8662ef3e93005/Validation/NRL_HAI/FDS_Input_Files/NRL_HAI_1.fds",
+      "source_quality": "FDS官方验证输入，文件引用Drysdale教材",
+      "notes": [
+        "同一文件完整采用rho、cp、k、emissivity，未拼接其他材料。",
+        "常数近似；未加入水分迁移、爆裂、钢筋或温度相关物性。"
+      ]
+    },
+    "STEEL": {
+      "name": "高发射率钢表面参考值",
+      "density": 7850.0,
+      "specific_heat": 0.46,
+      "conductivity": 45.8,
+      "emissivity": 0.95,
+      "source_url": "https://github.com/firemodels/fds/blob/b9b511aec2afe7a1705b64f3f1f8662ef3e93005/Validation/NRL_HAI/FDS_Input_Files/NRL_HAI_1.fds",
+      "source_quality": "FDS官方验证输入，文件引用Drysdale教材",
+      "notes": [
+        "emissivity=0.95是该验证输入的高发射率表面，不能代表抛光钢。",
+        "未识别钢种；未计算软化、承载力或熔化。"
+      ]
+    },
+    "GLASS": {
+      "name": "无镀膜钠钙硅浮法玻璃",
+      "density": 2500.0,
+      "specific_heat": 0.88,
+      "conductivity": 0.937,
+      "emissivity": 0.84,
+      "source_url": "https://www.pilkington.com/-/media/pilkington/site-content/usa/window-manufacturers/technical-bulletins/ats-129---properties-of-soda-lime-silica-float-glass.pdf",
+      "source_quality": "Pilkington原厂ATS-129技术资料，2025-04，第2页",
+      "notes": [
+        "k、cp、emissivity给于75°F（约23.9℃）；此处采用常数近似，不是高温实测曲线。",
+        "不模拟透光、玻璃破裂或掉落；不代表Low-E镀膜、夹层或中空玻璃。"
+      ]
+    },
+    "PINE": {
+      "name": "Aalto松木参考试样",
+      "density": 493.0,
+      "specific_heat": 0.906,
+      "conductivity": 0.102,
+      "emissivity": 0.9,
+      "source_url": "https://github.com/firemodels/fds/blob/b9b511aec2afe7a1705b64f3f1f8662ef3e93005/Validation/Scaling_Pyrolysis/FDS_Input_Files/Aalto_Pine_Flaming.fds",
+      "source_quality": "FDS官方Scaling_Pyrolysis验证输入中的SAMPLE",
+      "notes": [
+        "本条只提取SAMPLE的常数热物性，不导入原案例的Scaling_Pyrolysis参数。",
+        "不代表密度板、胶合板、阻燃木材或所有木桌。"
+      ],
+      "heat_of_combustion": 13850.0,
+      "heat_of_combustion_source_url": "https://github.com/firemodels/fds/blob/b9b511aec2afe7a1705b64f3f1f8662ef3e93005/Validation/Scaling_Pyrolysis/FDS_Input_Files/Aalto_Pine_Flaming.fds",
+      "heat_of_combustion_notes": [
+        "数值取该材料官方SOLID_PHASE_ONLY参考输入的有效燃烧热；在本模型写入MATL，不写入共享PROPANE的REAC。",
+        "材料BURNING RATE质量损失乘本材料燃烧热对应规定HRR；气相等效燃料质量另按FDS内置PROPANE燃烧热换算。",
+        "此字段不创建固相热解反应，也不改变HRRPUA、RAMP、起火阈值或材料厚度。"
+      ]
+    },
+    "UNKNOWN": {
+      "name": "材质待确认",
+      "density": null,
+      "specific_heat": null,
+      "conductivity": null,
+      "emissivity": null,
+      "source_url": null,
+      "source_quality": "未提供材料物性",
+      "notes": [
+        "这里只记录实际材质仍未确认，不生成MAT_UNKNOWN。",
+        "未知物体保留几何占位和FDS INERT边界，不指定热质量；INERT固定表温工况，不代表实物不燃。"
+      ]
+    },
+    "UPHOLSTERY": {
+      "name": "FDS FSRI软包复合层参考",
+      "density": 379.0,
+      "specific_heat": 1.469,
+      "conductivity": 0.1,
+      "emissivity": 1.0,
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_Overstuffed_Chair_Assembly.fds",
+      "source_quality": "FDS官方FSRI Overstuffed Chair Assembly验证输入中的SAMPLE等效参数",
+      "notes": [
+        "软包椅复合层参数用于沙发是参考材料迁移，不是本房间的材质识别或标定。",
+        "官方等效导热率0.100与FSRI网页原室温测量0.039不同；使用一整套官方等效参数，不混称为实测。",
+        "未模拟面料卷曲、泡沫熔融、滴落或炭层。"
+      ],
+      "heat_of_combustion": 24890.0,
+      "heat_of_combustion_source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_Overstuffed_Chair_Assembly.fds",
+      "heat_of_combustion_notes": [
+        "数值取该材料官方SOLID_PHASE_ONLY参考输入的有效燃烧热；在本模型写入MATL，不写入共享PROPANE的REAC。",
+        "材料BURNING RATE质量损失乘本材料燃烧热对应规定HRR；气相等效燃料质量另按FDS内置PROPANE燃烧热换算。",
+        "此字段不创建固相热解反应，也不改变HRRPUA、RAMP、起火阈值或材料厚度。"
+      ]
+    },
+    "GYPSUM": {
+      "name": "石膏板",
+      "density": 731.0,
+      "specific_heat": 0.9,
+      "conductivity": 0.17,
+      "emissivity": 0.88,
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Bittern_Sprinkler_Experiments/FDS_Input_Files/BITTERN_1.fds",
+      "source_quality": "FDS官方验证输入中的一套常数热物性；案例参考值，非本场景材料实测",
+      "source_id": "GYPSUM",
+      "notes": [
+        "rho、cp、k及emissivity=0.88全部来自同一MATL；采用常数近似。",
+        "仅导热，不模拟纸面燃烧、脱水吸热、开裂或脱落；不代表所有石膏板产品。"
+      ],
+      "status": "thermal_only",
+      "applications": [
+        "隔墙面板",
+        "吊顶面板"
+      ],
+      "source_raw_url": "https://raw.githubusercontent.com/firemodels/fds/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Bittern_Sprinkler_Experiments/FDS_Input_Files/BITTERN_1.fds",
+      "source_commit": "76170f30bb260b4dba270d3037784d0154a553d7",
+      "source_cache": ".cache/materials/catalog/solids_sources/BITTERN_1.fds",
+      "source_sha256": "3a6f79a3a1a206f923702a67be2e052dbd2770e44325297a637c9fff182f5cd1"
+    },
+    "BRICK": {
+      "name": "砖墙参考材料",
+      "density": 1790.0,
+      "specific_heat": 0.829,
+      "conductivity": 1.0,
+      "emissivity": 0.9,
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Insulation_Materials/FDS_Input_Files/stone_wool_const_AEn_1.fds",
+      "source_quality": "FDS官方验证输入中的一套常数热物性；案例参考值，非本场景材料实测",
+      "source_id": "BRICK",
+      "notes": [
+        "rho=1790、cp=0.829、k=1.0成套取自官方Stone_Wool验证案例的砖炉壁MATL。",
+        "常数近似；未模拟灰缝、孔洞、含水率变化或破坏。",
+        "发射率0.9为FDS软件默认假设，非该材料实测；本库显式写出以便复查。"
+      ],
+      "status": "thermal_only",
+      "applications": [
+        "砖砌隔墙",
+        "砌体墙表面"
+      ],
+      "source_raw_url": "https://raw.githubusercontent.com/firemodels/fds/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Insulation_Materials/FDS_Input_Files/stone_wool_const_AEn_1.fds",
+      "source_commit": "76170f30bb260b4dba270d3037784d0154a553d7",
+      "source_cache": ".cache/materials/catalog/solids_sources/stone_wool_const_AEn_1.fds",
+      "source_sha256": "b385864e255668a28b5194a2933c1b2a1dfe6a03cf8c453646affb080aa8d721"
+    },
+    "ALUMINUM": {
+      "name": "低发射率铝表面参考材料",
+      "density": 2707.0,
+      "specific_heat": 0.896,
+      "conductivity": 204.0,
+      "emissivity": 0.1,
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/NIST_Douglas_Firs/FDS_Input_Files/tree_2_m_14_pc.fds",
+      "source_quality": "FDS官方验证输入中的一套常数热物性；案例参考值，非本场景材料实测",
+      "source_id": "ALUMINUM",
+      "notes": [
+        "rho、cp、k及emissivity=0.1成套取自NIST_Douglas_Firs案例的ALUMINUM MATL。",
+        "0.1对应原案例低发射率铝箔表面假设，不能代表所有氧化、喷漆、阳极氧化铝表面；表面状态会改变辐射受热。",
+        "只导热；不计算熔化、变形及结构承载。"
+      ],
+      "status": "thermal_only",
+      "applications": [
+        "确认材质后的铝壳",
+        "铝板",
+        "铝型材表面"
+      ],
+      "source_raw_url": "https://raw.githubusercontent.com/firemodels/fds/76170f30bb260b4dba270d3037784d0154a553d7/Validation/NIST_Douglas_Firs/FDS_Input_Files/tree_2_m_14_pc.fds",
+      "source_commit": "76170f30bb260b4dba270d3037784d0154a553d7",
+      "source_cache": ".cache/materials/catalog/solids_sources/tree_2_m_14_pc.fds",
+      "source_sha256": "5e82f0c901b33bdfbe5c764f4377d5c36287426e22288a745164cb750ea5242e"
+    },
+    "MARINITE": {
+      "name": "Marinite隔热板",
+      "density": 737.0,
+      "specific_heat": 1.2,
+      "conductivity": 0.12,
+      "emissivity": 0.9,
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/FM_Parallel_Panels/FDS_Input_Files/FM_Parallel_Panel_4.fds",
+      "source_quality": "FDS官方验证输入中的一套常数热物性；案例参考值，非本场景材料实测",
+      "source_id": "MARINITE",
+      "notes": [
+        "rho=737、cp=1.2、k=0.12及emissivity=0.9成套来自官方FM_Parallel_Panels案例。",
+        "这是特定Marinite隔热板参考值，不等同于所有岩棉、矿棉或硅酸钙板。"
+      ],
+      "status": "thermal_only",
+      "applications": [
+        "隔热板",
+        "防火衬板"
+      ],
+      "source_raw_url": "https://raw.githubusercontent.com/firemodels/fds/76170f30bb260b4dba270d3037784d0154a553d7/Validation/FM_Parallel_Panels/FDS_Input_Files/FM_Parallel_Panel_4.fds",
+      "source_commit": "76170f30bb260b4dba270d3037784d0154a553d7",
+      "source_cache": ".cache/materials/catalog/solids_sources/FM_Parallel_Panel_4.fds",
+      "source_sha256": "fc2568080d9d2b8a8b9fc7ca2b1e772e15cb1e2575cdf795affe9bc017bc4e1b"
+    },
+    "MDF": {
+      "name": "MDF中密度纤维板参考试样",
+      "density": 737.0,
+      "specific_heat": 1.283,
+      "conductivity": 0.12,
+      "emissivity": 1.0,
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_MDF.fds",
+      "source_raw_url": "https://raw.githubusercontent.com/firemodels/fds/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_MDF.fds",
+      "source_commit": "76170f30bb260b4dba270d3037784d0154a553d7",
+      "source_cache": ".cache/materials/catalog/sources/FSRI_MDF.fds",
+      "source_sha256": "73b19b7fe76b5c2c7d004f918071fe9ba16fc326bac1fd7ebeda30afbe4f1ac3",
+      "source_record": "&MATL ID='SAMPLE', CONDUCTIVITY=0.120, DENSITY=737, EMISSIVITY=1.000, SPECIFIC_HEAT=1.283, /",
+      "source_quality": "FDS官方Scaling_Pyrolysis验证输入SAMPLE完整等效参数组",
+      "notes": [
+        "一套来源统一提取，单位rho kg/m3、cp kJ/(kg K)、k W/(m K)。",
+        "常数等效值，不标称为该类所有材料的通用实测值。",
+        "仅代表该FSRI试样，不代表全部密度板或阻燃密度板。"
+      ]
+    },
+    "PLYWOOD": {
+      "name": "Douglas fir胶合板参考试样",
+      "density": 482.0,
+      "specific_heat": 1.0,
+      "conductivity": 0.4,
+      "emissivity": 1.0,
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FPL_plywood_douglas_fir_12mm.fds",
+      "source_raw_url": "https://raw.githubusercontent.com/firemodels/fds/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FPL_plywood_douglas_fir_12mm.fds",
+      "source_commit": "76170f30bb260b4dba270d3037784d0154a553d7",
+      "source_cache": ".cache/materials/catalog/sources/FPL_plywood_douglas_fir_12mm.fds",
+      "source_sha256": "57fc95832781ac840426a3fe89ab1065d7026cbdbae2158a43115a2557af82e3",
+      "source_record": "&MATL ID='SAMPLE', CONDUCTIVITY=0.400, DENSITY=482, EMISSIVITY=1.000, SPECIFIC_HEAT=1.000, /",
+      "source_quality": "FDS官方Scaling_Pyrolysis验证输入SAMPLE完整等效参数组",
+      "notes": [
+        "一套来源统一提取，单位rho kg/m3、cp kJ/(kg K)、k W/(m K)。",
+        "常数等效值，不标称为该类所有材料的通用实测值。",
+        "完整采用FPL官方等效参数；导热率0.400不是通用胶合板实测常数。",
+        "不用FSRI_Plywood同PMMA完全相同的可疑参数组。"
+      ]
+    },
+    "OSB": {
+      "name": "OSB定向刨花板参考试样",
+      "density": 598.0,
+      "specific_heat": 1.576,
+      "conductivity": 0.119,
+      "emissivity": 1.0,
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_OSB.fds",
+      "source_raw_url": "https://raw.githubusercontent.com/firemodels/fds/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_OSB.fds",
+      "source_commit": "76170f30bb260b4dba270d3037784d0154a553d7",
+      "source_cache": ".cache/materials/catalog/sources/FSRI_OSB.fds",
+      "source_sha256": "542123462a067f659b02359511a6ad29cc5923a12daa69c703390e0f0a5ea4c2",
+      "source_record": "&MATL ID='SAMPLE', CONDUCTIVITY=0.119, DENSITY=598, EMISSIVITY=1.000, SPECIFIC_HEAT=1.576, /",
+      "source_quality": "FDS官方Scaling_Pyrolysis验证输入SAMPLE完整等效参数组",
+      "notes": [
+        "一套来源统一提取，单位rho kg/m3、cp kJ/(kg K)、k W/(m K)。",
+        "常数等效值，不标称为该类所有材料的通用实测值。",
+        "仅代表该试样的常数近似，不含含水率和方向性。"
+      ]
+    },
+    "PMMA": {
+      "name": "PMMA亚克力参考试样",
+      "density": 1182.0,
+      "specific_heat": 1.478,
+      "conductivity": 0.155,
+      "emissivity": 1.0,
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_PMMA.fds",
+      "source_raw_url": "https://raw.githubusercontent.com/firemodels/fds/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_PMMA.fds",
+      "source_commit": "76170f30bb260b4dba270d3037784d0154a553d7",
+      "source_cache": ".cache/materials/catalog/sources/FSRI_PMMA.fds",
+      "source_sha256": "514ce423fac494f7673709004d0fca5c03b767069c5ace45ead53fe6d45c0a39",
+      "source_record": "&MATL ID='SAMPLE', CONDUCTIVITY=0.155, DENSITY=1182, EMISSIVITY=1.000, SPECIFIC_HEAT=1.478, /",
+      "source_quality": "FDS官方Scaling_Pyrolysis验证输入SAMPLE完整等效参数组",
+      "notes": [
+        "一套来源统一提取，单位rho kg/m3、cp kJ/(kg K)、k W/(m K)。",
+        "常数等效值，不标称为该类所有材料的通用实测值。",
+        "导热表面模型不模拟透明辐射穿透、熔融和滴落。"
+      ]
+    },
+    "PVC": {
+      "name": "PVC参考试样",
+      "density": 1388.0,
+      "specific_heat": 1.076,
+      "conductivity": 0.143,
+      "emissivity": 1.0,
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_PVC.fds",
+      "source_raw_url": "https://raw.githubusercontent.com/firemodels/fds/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_PVC.fds",
+      "source_commit": "76170f30bb260b4dba270d3037784d0154a553d7",
+      "source_cache": ".cache/materials/catalog/sources/FSRI_PVC.fds",
+      "source_sha256": "84134a4a69524f9fe35049426bdbbd3b1b02447275808cce93aa8840a0b8fe94",
+      "source_record": "&MATL ID='SAMPLE', CONDUCTIVITY=0.143, DENSITY=1388, EMISSIVITY=1.000, SPECIFIC_HEAT=1.076, /",
+      "source_quality": "FDS官方Scaling_Pyrolysis验证输入SAMPLE完整等效参数组",
+      "notes": [
+        "一套来源统一提取，单位rho kg/m3、cp kJ/(kg K)、k W/(m K)。",
+        "常数等效值，不标称为该类所有材料的通用实测值。",
+        "配方、增塑剂和阻燃等级影响燃烧，不能把此条目理解为所有PVC都同样易燃。",
+        "本导热模型不计算HCl、烟毒性、热分解或熔融。"
+      ]
+    },
+    "ABS": {
+      "name": "ABS参考试样",
+      "density": 1100.0,
+      "specific_heat": 1.346,
+      "conductivity": 0.386,
+      "emissivity": 1.0,
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_ABS.fds",
+      "source_raw_url": "https://raw.githubusercontent.com/firemodels/fds/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_ABS.fds",
+      "source_commit": "76170f30bb260b4dba270d3037784d0154a553d7",
+      "source_cache": ".cache/materials/catalog/sources/FSRI_ABS.fds",
+      "source_sha256": "471b273c56740e048b60c5b5a2acfc7d68dc746e98bd2bc02f55479d530f440f",
+      "source_record": "&MATL ID='SAMPLE', CONDUCTIVITY=0.386, DENSITY=1100, EMISSIVITY=1.000, SPECIFIC_HEAT=1.346, /",
+      "source_quality": "FDS官方Scaling_Pyrolysis验证输入SAMPLE完整等效参数组",
+      "notes": [
+        "一套来源统一提取，单位rho kg/m3、cp kJ/(kg K)、k W/(m K)。",
+        "常数等效值，不标称为该类所有材料的通用实测值。",
+        "只在确认或假定为ABS时使用，不能由电脑类别直接断言外壳为ABS。",
+        "未模拟阻燃添加剂、熔融与滴落。"
+      ]
+    },
+    "CARPET": {
+      "name": "高绒尼龙地毯参考试样",
+      "density": 188.0,
+      "specific_heat": 1.528,
+      "conductivity": 0.059,
+      "emissivity": 1.0,
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_Nylon_Carpet_High_Pile.fds",
+      "source_raw_url": "https://raw.githubusercontent.com/firemodels/fds/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_Nylon_Carpet_High_Pile.fds",
+      "source_commit": "76170f30bb260b4dba270d3037784d0154a553d7",
+      "source_cache": ".cache/materials/catalog/sources/FSRI_Nylon_Carpet_High_Pile.fds",
+      "source_sha256": "8e331bfc969577b3b046355957bcbafd0c8ac4207f9c49d91183c2cab5081e91",
+      "source_record": "&MATL ID='SAMPLE', CONDUCTIVITY=0.059, DENSITY=188, EMISSIVITY=1.000, SPECIFIC_HEAT=1.528, /",
+      "source_quality": "FDS官方Scaling_Pyrolysis验证输入SAMPLE完整等效参数组",
+      "notes": [
+        "一套来源统一提取，单位rho kg/m3、cp kJ/(kg K)、k W/(m K)。",
+        "常数等效值，不标称为该类所有材料的通用实测值。",
+        "参考的是高绒尼龙地毯整体等效层，不能替代任意棉布、窗帘或低绒地毯。"
+      ]
+    }
+  },
+  "profiles": {
+    "CONCRETE": {
+      "material": "CONCRETE",
+      "thickness": 0.2,
+      "backing": "VOID",
+      "combustible": false,
+      "ignition_temperature": null,
+      "hrrpua": null,
+      "ramp": [],
+      "source_url": "https://github.com/firemodels/fds/blob/b9b511aec2afe7a1705b64f3f1f8662ef3e93005/Validation/NRL_HAI/FDS_Input_Files/NRL_HAI_1.fds",
+      "assumptions": [
+        "0.20 m是预设热学厚度，非扫描测量；不等于几何OBST厚度。",
+        "BACKING=VOID：背面与环境交换热量的参考条件。"
+      ]
+    },
+    "STEEL": {
+      "material": "STEEL",
+      "thickness": 0.003,
+      "backing": "VOID",
+      "combustible": false,
+      "ignition_temperature": null,
+      "hrrpua": null,
+      "ramp": [],
+      "source_url": "https://github.com/firemodels/fds/blob/b9b511aec2afe7a1705b64f3f1f8662ef3e93005/Validation/NRL_HAI/FDS_Input_Files/NRL_HAI_1.fds",
+      "assumptions": [
+        "3 mm是本项目薄钢板参考厚度，非钢腿实测壁厚；原NRL输入是2 mm。",
+        "BACKING=VOID：背面环境条件；不会把粗OBST当作真实3 mm壳体。"
+      ]
+    },
+    "GLASS": {
+      "material": "GLASS",
+      "thickness": 0.006,
+      "backing": "VOID",
+      "combustible": false,
+      "ignition_temperature": null,
+      "hrrpua": null,
+      "ramp": [],
+      "source_url": "https://www.pilkington.com/-/media/pilkington/site-content/usa/window-manufacturers/technical-bulletins/ats-129---properties-of-soda-lime-silica-float-glass.pdf",
+      "assumptions": [
+        "6 mm为本项目预设厚度，不是点云测量。",
+        "BACKING=VOID：背面环境条件；不自动破裂成开口。"
+      ]
+    },
+    "PINE": {
+      "material": "PINE",
+      "thickness": 0.02,
+      "backing": "VOID",
+      "combustible": true,
+      "ignition_temperature": null,
+      "hrrpua": null,
+      "ramp": [],
+      "source_url": "https://github.com/firemodels/fds/blob/b9b511aec2afe7a1705b64f3f1f8662ef3e93005/Validation/Scaling_Pyrolysis/FDS_Input_Files/Aalto_Pine_Flaming.fds",
+      "assumptions": [
+        "20 mm取自Aalto参考试样，不是桌面实际厚度。",
+        "thermal模式只计算升温，不启动燃烧；这不代表松木不可燃。",
+        "BACKING=VOID为本项目简化；未复制原锥形量热仪试样背衬。"
+      ]
+    },
+    "DOOR_WOOD": {
+      "material": "PINE",
+      "thickness": 0.02,
+      "backing": "VOID",
+      "combustible": true,
+      "ignition_temperature": null,
+      "hrrpua": null,
+      "ramp": [],
+      "source_url": "https://github.com/firemodels/fds/blob/b9b511aec2afe7a1705b64f3f1f8662ef3e93005/Validation/Scaling_Pyrolysis/FDS_Input_Files/Aalto_Pine_Flaming.fds",
+      "assumptions": [
+        "Aalto pine thermal properties are a wood-door reference assumption. The door material and construction were not measured.",
+        "The 20 mm reference layer is independent of the door OBST thickness and can be edited for the actual assembly."
+      ]
+    },
+    "PINE_FIRE": {
+      "material": "PINE",
+      "thickness": 0.02,
+      "backing": "VOID",
+      "combustible": true,
+      "ignition_temperature": 300.0,
+      "hrrpua": 1.0,
+      "ramp": [
+        [
+          0.0,
+          0.6
+        ],
+        [
+          10.0,
+          50.3
+        ],
+        [
+          20.0,
+          152.9
+        ],
+        [
+          30.0,
+          158.3
+        ],
+        [
+          40.0,
+          134.6
+        ],
+        [
+          50.0,
+          118.1
+        ],
+        [
+          60.0,
+          108.9
+        ],
+        [
+          80.0,
+          95.9
+        ],
+        [
+          140.0,
+          84.6
+        ],
+        [
+          175.0,
+          75.3
+        ],
+        [
+          270.0,
+          66.4
+        ],
+        [
+          310.0,
+          67.6
+        ],
+        [
+          340.0,
+          65.6
+        ],
+        [
+          350.0,
+          68.6
+        ],
+        [
+          370.0,
+          72.0
+        ],
+        [
+          390.0,
+          68.9
+        ],
+        [
+          410.0,
+          70.8
+        ],
+        [
+          430.0,
+          67.9
+        ],
+        [
+          510.0,
+          65.3
+        ],
+        [
+          525.0,
+          68.2
+        ],
+        [
+          540.0,
+          71.1
+        ],
+        [
+          550.0,
+          68.9
+        ],
+        [
+          560.0,
+          70.4
+        ],
+        [
+          580.0,
+          67.7
+        ],
+        [
+          620.0,
+          67.4
+        ],
+        [
+          650.0,
+          70.1
+        ],
+        [
+          680.0,
+          68.6
+        ],
+        [
+          690.0,
+          71.8
+        ],
+        [
+          700.0,
+          70.6
+        ],
+        [
+          780.0,
+          74.7
+        ],
+        [
+          790.0,
+          79.0
+        ],
+        [
+          800.0,
+          77.6
+        ],
+        [
+          810.0,
+          82.0
+        ],
+        [
+          820.0,
+          82.0
+        ],
+        [
+          850.0,
+          89.4
+        ],
+        [
+          875.0,
+          92.3
+        ],
+        [
+          890.0,
+          99.4
+        ],
+        [
+          900.0,
+          98.8
+        ],
+        [
+          920.0,
+          104.6
+        ],
+        [
+          980.0,
+          113.9
+        ],
+        [
+          1020.0,
+          110.7
+        ],
+        [
+          1050.0,
+          101.6
+        ],
+        [
+          1110.0,
+          89.5
+        ],
+        [
+          1130.0,
+          82.0
+        ],
+        [
+          1180.0,
+          56.8
+        ],
+        [
+          1190.0,
+          56.8
+        ],
+        [
+          1225.0,
+          44.7
+        ],
+        [
+          1300.0,
+          36.3
+        ],
+        [
+          1330.0,
+          37.2
+        ],
+        [
+          1400.0,
+          34.0
+        ],
+        [
+          1575.0,
+          26.8
+        ],
+        [
+          1750.0,
+          25.1
+        ],
+        [
+          1751.0,
+          0.0
+        ]
+      ],
+      "source_url": "https://github.com/firemodels/fds/blob/b9b511aec2afe7a1705b64f3f1f8662ef3e93005/Validation/Scaling_Pyrolysis/FDS_Input_Files/Aalto_Pine_Flaming.fds",
+      "reference_curve_id": "CONE_20p00_035",
+      "reference_external_flux": 35.0,
+      "reference_thickness": 0.02,
+      "reference_hrrpua": 1.0,
+      "peak_hrrpua": 158.3,
+      "peak_time_s": 30.0,
+      "end_time_s": 1751.0,
+      "ignition_source_url": "https://research.fs.usda.gov/download/treesearch/37415.pdf",
+      "ignition_source_quality": "USDA Wood Handbook第18章：许多有引火源试验的木材表面起燃温度为300–400℃；按用户要求选择300℃作参考阈值，非本房间木家具或Aalto试样实测。",
+      "assumptions": [
+        "可选参考工况，不在thermal默认模式启用。",
+        "300℃是按用户要求取参考范围下限的建模阈值，需要用实际材料点火试验替换。原案例-273℃是人为立即起火设置，不作为材质属性。",
+        "53个[t,F]数值逐项保留原35 kW/m2、20 mm试样参考曲线。HRRPUA=1 kW/m2时，F是无量纲倍率，HRRPUA*F数值等于参考kW/m2。",
+        "t从各表面单元触发时刻计；1751秒归零是曲线记录终点，不是任意家具自然燃尽时间。",
+        "仅使用规定RAMP，不导入REFERENCE_HEAT_FLUX、REFERENCE_THICKNESS等SPyro缩放字段。35 kW/m2是原试验条件，不自动施加到房间。",
+        "这不是完整木材热解/炭层模型；曲线不随热通量或20 mm以外厚度自动调整。",
+        "BACKING=VOID而非原试样背衬；与原实验不完全等价。未设置EXTINCTION_TEMPERATURE，避免无依据的熄火阈值。",
+        "若给一个OBST多个暴露面使用此SURF，则每个面都按自身面积放热；不能把整件家具总HRR直接填入HRRPUA。",
+        "本参考场景将木桌面、木椅面/椅背的外露各面设为可燃；FDS逐面、逐表面网格单元判断起燃，几何接触面不作为暴露燃烧面。每面独立一维导热，不做整物体可燃质量守恒。"
+      ],
+      "burning_faces": "all",
+      "thermal_profile": "PINE",
+      "threshold_selection": "User requested 300 C instead of 350 C; the prescribed HRR curve is unchanged."
+    },
+    "UNKNOWN": {
+      "material": null,
+      "combustible": null,
+      "ignition_temperature": null,
+      "hrrpua": null,
+      "ramp": [],
+      "source_url": null,
+      "assumptions": [
+        "材质或构造待确认。几何与流场保留，采用FDS INERT固定表温边界，无热质量或燃料数据。"
+      ]
+    },
+    "UPHOLSTERY": {
+      "material": "UPHOLSTERY",
+      "thickness": 0.00421,
+      "backing": "VOID",
+      "combustible": true,
+      "ignition_temperature": null,
+      "hrrpua": null,
+      "ramp": [],
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_Overstuffed_Chair_Assembly.fds",
+      "assumptions": [
+        "4.21mm为官方等效复合层厚度，不是沙发实体厚度或泡沫芯厚。",
+        "单层BACKING=VOID为项目简化，没有复现原锥量热试样12.7mm背衬。",
+        "沙发采用软包椅材料参考，真实材质未确认。"
+      ]
+    },
+    "UPHOLSTERY_FIRE": {
+      "material": "UPHOLSTERY",
+      "thickness": 0.00421,
+      "backing": "VOID",
+      "combustible": true,
+      "ignition_temperature": 360.0,
+      "hrrpua": 1.0,
+      "ramp": [
+        [
+          0.0,
+          21.5
+        ],
+        [
+          2.85,
+          55.9
+        ],
+        [
+          8.55,
+          147.2
+        ],
+        [
+          11.4,
+          177.9
+        ],
+        [
+          15.2,
+          198.4
+        ],
+        [
+          23.845,
+          211.2
+        ],
+        [
+          27.55,
+          232.9
+        ],
+        [
+          31.35,
+          291.4
+        ],
+        [
+          34.2,
+          360.2
+        ],
+        [
+          42.75,
+          603.4
+        ],
+        [
+          45.6,
+          662.6
+        ],
+        [
+          47.69,
+          692.0
+        ],
+        [
+          50.35,
+          718.6
+        ],
+        [
+          54.15,
+          735.4
+        ],
+        [
+          58.9,
+          724.9
+        ],
+        [
+          62.7,
+          690.7
+        ],
+        [
+          66.5,
+          631.6
+        ],
+        [
+          71.535,
+          530.3
+        ],
+        [
+          78.85,
+          384.6
+        ],
+        [
+          90.25,
+          178.2
+        ],
+        [
+          95.38,
+          100.1
+        ],
+        [
+          98.8,
+          68.1
+        ],
+        [
+          102.6,
+          48.7
+        ],
+        [
+          112.1,
+          76.9
+        ],
+        [
+          114.95,
+          68.6
+        ],
+        [
+          119.225,
+          37.1
+        ],
+        [
+          125.4,
+          24.5
+        ],
+        [
+          143.07,
+          23.1
+        ],
+        [
+          166.915,
+          23.5
+        ],
+        [
+          190.76,
+          25.2
+        ],
+        [
+          209.0,
+          25.1
+        ],
+        [
+          214.605,
+          14.4
+        ],
+        [
+          220.4,
+          1.3
+        ],
+        [
+          238.45,
+          0.0
+        ],
+        [
+          239.45,
+          0.0
+        ]
+      ],
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_Overstuffed_Chair_Assembly.fds",
+      "assumptions": [
+        "4.21mm为官方等效复合层厚度，不是沙发实体厚度或泡沫芯厚。",
+        "单层BACKING=VOID为项目简化，没有复现原锥量热试样12.7mm背衬。",
+        "沙发采用软包椅材料参考，真实材质未确认。",
+        "35个[t,F]逐项保留50kW/m2锥量热参考曲线。单位面积曲线，不是整椅或整沙发总HRR。",
+        "238.45s达到零、239.45s为补充零点；从每个表面网格单元各自的起燃时刻计，不是仿真全局时间。",
+        "50kW/m2是原试验条件，不将其强制施加到房间；不导入SPyro缩放、原例-273℃或定时激活控制。",
+        "360℃取另一柔性PU试验，热物性、曲线和阈值的组合未在此家具标定。",
+        "可燃软包家具六面均允许温度触发供燃，仅气体可接触面实际生效。现有几何是简化实心包络，燃烧面积不是实测软垫面积。",
+        "不添加熄灭温度；启动后按曲线供燃料，曲线归零后停止，气相余燃料可能继续燃烧。",
+        "不做固相热解、燃料消耗或物体消失；厚度改变不会自动改变曲线。"
+      ],
+      "thermal_profile": "UPHOLSTERY",
+      "burning_faces": "all",
+      "reference_curve_id": "CONE_4p21_050",
+      "reference_external_flux": 50.0,
+      "reference_thickness": 0.00421,
+      "reference_hrrpua": 1.0,
+      "peak_hrrpua": 735.4,
+      "peak_time_s": 54.15,
+      "end_time_s": 238.45,
+      "ramp_last_time_s": 239.45,
+      "ignition_source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7793110/",
+      "ignition_source_quality": "另一项未阻燃柔性PU泡沫试验约360±20℃；本例采用360℃作为跨材料参考阈值，非FSRI复合层实测点火温度"
+    },
+    "GYPSUM": {
+      "material": "GYPSUM",
+      "thickness": 0.01,
+      "backing": "VOID",
+      "combustible": null,
+      "burning_enabled": false,
+      "ignition_temperature": null,
+      "hrrpua": null,
+      "ramp": [],
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Bittern_Sprinkler_Experiments/FDS_Input_Files/BITTERN_1.fds",
+      "status": "thermal_only",
+      "assumptions": [
+        "10 mm热学厚度沿用BITTERN_1案例，非点云测得。",
+        "本条仅启用一维导热，没有提供达温燃烧RAMP；不能把未启用燃烧解读为材料不燃性检测结论。",
+        "BACKING=VOID是本项目统一的背面环境换热假设；厚度必须按实际部件另行确认。"
+      ]
+    },
+    "BRICK": {
+      "material": "BRICK",
+      "thickness": 0.2,
+      "backing": "VOID",
+      "combustible": null,
+      "burning_enabled": false,
+      "ignition_temperature": null,
+      "hrrpua": null,
+      "ramp": [],
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Insulation_Materials/FDS_Input_Files/stone_wool_const_AEn_1.fds",
+      "status": "thermal_only",
+      "assumptions": [
+        "0.20 m是房间砖墙的项目参考热学厚度，原炉壁案例为0.011 m；并非把原试样厚度当成房间墙厚。",
+        "本条仅启用一维导热，没有提供达温燃烧RAMP；不能把未启用燃烧解读为材料不燃性检测结论。",
+        "BACKING=VOID是本项目统一的背面环境换热假设；厚度必须按实际部件另行确认。"
+      ]
+    },
+    "ALUMINUM": {
+      "material": "ALUMINUM",
+      "thickness": 0.002,
+      "backing": "VOID",
+      "combustible": null,
+      "burning_enabled": false,
+      "ignition_temperature": null,
+      "hrrpua": null,
+      "ramp": [],
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/NIST_Douglas_Firs/FDS_Input_Files/tree_2_m_14_pc.fds",
+      "status": "thermal_only",
+      "assumptions": [
+        "2 mm是项目铝板参考热学厚度；原验证案例是0.2 mm铝箔覆在混凝土上。",
+        "本条仅启用一维导热，没有提供达温燃烧RAMP；不能把未启用燃烧解读为材料不燃性检测结论。",
+        "BACKING=VOID是本项目统一的背面环境换热假设；厚度必须按实际部件另行确认。"
+      ]
+    },
+    "MARINITE": {
+      "material": "MARINITE",
+      "thickness": 0.024,
+      "backing": "VOID",
+      "combustible": null,
+      "burning_enabled": false,
+      "ignition_temperature": null,
+      "hrrpua": null,
+      "ramp": [],
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/FM_Parallel_Panels/FDS_Input_Files/FM_Parallel_Panel_4.fds",
+      "status": "thermal_only",
+      "assumptions": [
+        "24 mm沿用FM_Parallel_Panel_4中的MARINITE BOARD热学厚度。",
+        "原案例BACKING=INSULATED；本项目改为VOID以沿用统一背面换热条件，不能声称复现了原隔热边界。",
+        "本条仅启用一维导热，没有提供达温燃烧RAMP；不能把未启用燃烧解读为材料不燃性检测结论。",
+        "BACKING=VOID是本项目统一的背面环境换热假设；厚度必须按实际部件另行确认。"
+      ]
+    },
+    "MDF": {
+      "material": "MDF",
+      "thickness": 0.0194,
+      "backing": "VOID",
+      "combustible": true,
+      "ignition_temperature": null,
+      "hrrpua": null,
+      "ramp": [],
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_MDF.fds",
+      "reference_thickness": 0.0194,
+      "thermal_only": true,
+      "assumptions": [
+        "厚度直接采用官方参考试样SAMPLE层厚；它是一维热响应参考厚度，不是家具OBST实体尺寸。",
+        "单层BACKING=VOID为本项目简化；未复现原试验12.7mm背衬和外部热流。",
+        "combustible=True仅表示该有机参考材料可以燃烧；本预设未配置燃点或HRR，FDS中只导热，不自行供燃料。",
+        "不得直接复用原输入的IGNITION_TEMPERATURE=-273、强制EXTERNAL_FLUX或SPyro参数。"
+      ]
+    },
+    "PLYWOOD": {
+      "material": "PLYWOOD",
+      "thickness": 0.0118,
+      "backing": "VOID",
+      "combustible": true,
+      "ignition_temperature": null,
+      "hrrpua": null,
+      "ramp": [],
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FPL_plywood_douglas_fir_12mm.fds",
+      "reference_thickness": 0.0118,
+      "thermal_only": true,
+      "assumptions": [
+        "厚度直接采用官方参考试样SAMPLE层厚；它是一维热响应参考厚度，不是家具OBST实体尺寸。",
+        "单层BACKING=VOID为本项目简化；未复现原试验12.7mm背衬和外部热流。",
+        "combustible=True仅表示该有机参考材料可以燃烧；本预设未配置燃点或HRR，FDS中只导热，不自行供燃料。",
+        "不得直接复用原输入的IGNITION_TEMPERATURE=-273、强制EXTERNAL_FLUX或SPyro参数。"
+      ]
+    },
+    "OSB": {
+      "material": "OSB",
+      "thickness": 0.0169,
+      "backing": "VOID",
+      "combustible": true,
+      "ignition_temperature": null,
+      "hrrpua": null,
+      "ramp": [],
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_OSB.fds",
+      "reference_thickness": 0.0169,
+      "thermal_only": true,
+      "assumptions": [
+        "厚度直接采用官方参考试样SAMPLE层厚；它是一维热响应参考厚度，不是家具OBST实体尺寸。",
+        "单层BACKING=VOID为本项目简化；未复现原试验12.7mm背衬和外部热流。",
+        "combustible=True仅表示该有机参考材料可以燃烧；本预设未配置燃点或HRR，FDS中只导热，不自行供燃料。",
+        "不得直接复用原输入的IGNITION_TEMPERATURE=-273、强制EXTERNAL_FLUX或SPyro参数。"
+      ]
+    },
+    "PMMA": {
+      "material": "PMMA",
+      "thickness": 0.00282,
+      "backing": "VOID",
+      "combustible": true,
+      "ignition_temperature": null,
+      "hrrpua": null,
+      "ramp": [],
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_PMMA.fds",
+      "reference_thickness": 0.00282,
+      "thermal_only": true,
+      "assumptions": [
+        "厚度直接采用官方参考试样SAMPLE层厚；它是一维热响应参考厚度，不是家具OBST实体尺寸。",
+        "单层BACKING=VOID为本项目简化；未复现原试验12.7mm背衬和外部热流。",
+        "combustible=True仅表示该有机参考材料可以燃烧；本预设未配置燃点或HRR，FDS中只导热，不自行供燃料。",
+        "不得直接复用原输入的IGNITION_TEMPERATURE=-273、强制EXTERNAL_FLUX或SPyro参数。"
+      ]
+    },
+    "PVC": {
+      "material": "PVC",
+      "thickness": 0.00318,
+      "backing": "VOID",
+      "combustible": true,
+      "ignition_temperature": null,
+      "hrrpua": null,
+      "ramp": [],
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_PVC.fds",
+      "reference_thickness": 0.00318,
+      "thermal_only": true,
+      "assumptions": [
+        "厚度直接采用官方参考试样SAMPLE层厚；它是一维热响应参考厚度，不是家具OBST实体尺寸。",
+        "单层BACKING=VOID为本项目简化；未复现原试验12.7mm背衬和外部热流。",
+        "combustible=True仅表示该有机参考材料可以燃烧；本预设未配置燃点或HRR，FDS中只导热，不自行供燃料。",
+        "不得直接复用原输入的IGNITION_TEMPERATURE=-273、强制EXTERNAL_FLUX或SPyro参数。"
+      ]
+    },
+    "ABS": {
+      "material": "ABS",
+      "thickness": 0.00295,
+      "backing": "VOID",
+      "combustible": true,
+      "ignition_temperature": null,
+      "hrrpua": null,
+      "ramp": [],
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_ABS.fds",
+      "reference_thickness": 0.00295,
+      "thermal_only": true,
+      "assumptions": [
+        "厚度直接采用官方参考试样SAMPLE层厚；它是一维热响应参考厚度，不是家具OBST实体尺寸。",
+        "单层BACKING=VOID为本项目简化；未复现原试验12.7mm背衬和外部热流。",
+        "combustible=True仅表示该有机参考材料可以燃烧；本预设未配置燃点或HRR，FDS中只导热，不自行供燃料。",
+        "不得直接复用原输入的IGNITION_TEMPERATURE=-273、强制EXTERNAL_FLUX或SPyro参数。"
+      ]
+    },
+    "CARPET": {
+      "material": "CARPET",
+      "thickness": 0.0137,
+      "backing": "VOID",
+      "combustible": true,
+      "ignition_temperature": null,
+      "hrrpua": null,
+      "ramp": [],
+      "source_url": "https://github.com/firemodels/fds/blob/76170f30bb260b4dba270d3037784d0154a553d7/Validation/Scaling_Pyrolysis/FDS_Input_Files/FSRI_Nylon_Carpet_High_Pile.fds",
+      "reference_thickness": 0.0137,
+      "thermal_only": true,
+      "assumptions": [
+        "厚度直接采用官方参考试样SAMPLE层厚；它是一维热响应参考厚度，不是家具OBST实体尺寸。",
+        "单层BACKING=VOID为本项目简化；未复现原试验12.7mm背衬和外部热流。",
+        "combustible=True仅表示该有机参考材料可以燃烧；本预设未配置燃点或HRR，FDS中只导热，不自行供燃料。",
+        "不得直接复用原输入的IGNITION_TEMPERATURE=-273、强制EXTERNAL_FLUX或SPyro参数。"
+      ]
+    }
+  },
+  "objects": {
+    "floor": "CONCRETE",
+    "ceiling": "CONCRETE",
+    "wall": "CONCRETE",
+    "column": "CONCRETE",
+    "beam": "CONCRETE",
+    "window": "GLASS",
+    "table": "PINE",
+    "platform": "PINE",
+    "support": "UNKNOWN",
+    "chair": "PINE",
+    "cabinet": "UNKNOWN",
+    "computer": "UNKNOWN",
+    "door": "DOOR_WOOD",
+    "sofa": "UPHOLSTERY",
+    "bookcase": "UNKNOWN",
+    "board": "UNKNOWN",
+    "clutter": "UNKNOWN"
+  },
+  "object_mapping_notes": [
+    "以上是部件到材料的可编辑工程预设，不是神经网络已识别的真实材料。",
+    "桌面采用松木板参考层；支撑材质待确认。",
+    "objects控制整类预设；有可靠部件记录的椅腿/桌腿另由parts控制。overrides按OBST ID优先。",
+    "椅面和椅背采用木板参考层，椅腿和桌腿默认保留几何，沙发表面采用FSRI软包复合参考层。",
+    "没有匹配的椅子部件元数据时，椅子保持UNKNOWN；overrides可逐个指定独立热学构造。",
+    "门扇实体采用可修改的松木参考层，门洞不赋材料。",
+    "柜体、电脑、书柜、板、杂物及未列出的类别均默认UNKNOWN。"
+  ],
+  "overrides": {},
+  "mode_overrides": {
+    "thermal": {},
+    "reference_fire": {
+      "PINE": "PINE_FIRE",
+      "UPHOLSTERY": "UPHOLSTERY_FIRE"
+    }
+  },
+  "reaction": {
+    "fuel": "PROPANE",
+    "soot_yield": 0.015,
+    "source_url": "https://github.com/firemodels/fds/blob/FDS-6.11.1/Manuals/FDS_User_Guide/FDS_User_Guide.tex",
+    "source_quality": "FDS官方用户手册 Heat of Combustion：预定义物种使用内置生成焓；MATL可单独给材料有效燃烧热",
+    "notes": [
+      "仅reference_fire需要。PROPANE是共享等效气相燃料，不表示木材或软包释放纯丙烷。",
+      "不在REAC强设13850或24890 kJ/kg；FDS按内置PROPANE及当前产物产率计算气相燃烧热，具体值记录在运行.out中。",
+      "材料有效燃烧热分别为松木13850、软包24890 kJ/kg，写入MATL用于实际材料质量损失换算。",
+      "SOOT_YIELD=0.015是简化的共享假设，保留自原松木参考工况；未对混合家具标定，不能据此评价烟产率或毒性。",
+      "删除REAC燃烧热覆盖修复气相热化学设置；固相试片测试不等于真实房间火灾验证。"
+    ],
+    "thermochemistry": "FDS built-in PROPANE enthalpies; no explicit REAC HEAT_OF_COMBUSTION, EPUMO2, or user SPEC enthalpy override"
+  },
+  "guide_url": "https://github.com/firemodels/fds/blob/b9b511aec2afe7a1705b64f3f1f8662ef3e93005/Manuals/FDS_User_Guide/FDS_User_Guide.tex",
+  "limits": [
+    "物体默认采用一维参考层或无热质量几何占位；确认实心构造后可逐个启用HT3D。",
+    "UNKNOWN无热层质量，不自动供燃。",
+    "所有THICKNESS必须经实际构件或设定情景确认；几何网格尺寸不能替代材料层厚度。",
+    "热蔓延由辐射/对流使邻近表面达到阈值决定，不预先规定相邻物体必须着火。",
+    "起火后RAMP按局部时钟继续，不随表面降温自动暂停；本模型没有横向固体导热或热解动力学。"
+  ],
+  "provenance": {
+    "checked_on": "2026-11-01",
+    "fds_commit": "b9b511aec2afe7a1705b64f3f1f8662ef3e93005",
+    "source_cache": ".cache/materials/sources",
+    "source_hashes": {
+      "pine.fds": "15fa55e56dabfaaca17275f12ed362c274e2fa85471e5daa681459ef8c0bc399",
+      "nrl.fds": "bc538c38b21a6b3b1e104bdd837611251babca19bc3f84550a3fac494a00eabb",
+      "glass.pdf": "522bcd3755480e473b98541cc8de38062a6fccc21a57fae4f6d2e37a7a6035dd",
+      "guide.tex": "e2dd0b4f4e1400917c787e1e29310e29eef3ef9ed2932cb9986ca8642b8649ee"
+    },
+    "upholstery_fds_commit": "76170f30bb260b4dba270d3037784d0154a553d7",
+    "upholstery_source_cache": ".cache\\materials\\spread_sources\\FSRI_Overstuffed_Chair_Assembly.fds",
+    "upholstery_source_sha256": "5012fb63bae71e8f00a7a115c9401992d071b005cdfbb3cc7167a1e9601a76ca",
+    "catalog_checked_on": "2026-11-02",
+    "catalog_source_commit": "76170f30bb260b4dba270d3037784d0154a553d7",
+    "catalog_source_cache": ".cache/materials/catalog",
+    "catalog_bundle_sha256": {
+      "solids.json": "d193fcd2eb6285f54e9c45504b1618e636a590dd2ed855e5c8251430ece78f6d",
+      "organics.json": "445c4771103ae6dfadada7c820893bf3a8d00297529d1abadda071486c67000b"
+    },
+    "gas_thermochemistry_checked_on": "2026-11-02",
+    "gas_thermochemistry_source_tag": "FDS-6.11.1",
+    "gas_thermochemistry_source_cache": ".cache/materials/exposure/thermochem_sources",
+    "gas_thermochemistry_source_hashes": {
+      "read.f90": "ff2f44a1dc896417adfb097867dac42c2b23eef10fc2cc7533b9c9c64972d9cf",
+      "wall.f90": "c08b7968b1563828144b60fe724924366d25ec7e12f1cb5bbaa22f30b29a209c",
+      "dump.f90": "302f389a3a0f932a58f0e9ef44516e13a1abd487da04eb5bb6148660904bca9a",
+      "guide.tex": "bbecf7e0b4fe5d330f19d7f9750ed3a6d44ba83ffbb5a5a5db0623fddb77a774"
+    }
+  },
+  "parts": {
+    "chair_leg": "UNKNOWN",
+    "table_leg": "UNKNOWN"
+  },
+  "require_part_metadata": [
+    "chair"
+  ],
+  "catalog": [
+    {
+      "id": "CONCRETE",
+      "name": "混凝土",
+      "group": "建筑",
+      "suggested_use": "地面、墙、梁、柱",
+      "fire_profile": null,
+      "fire_ready": false,
+      "current_behavior": "只导热，不供燃",
+      "note": "参考热学厚度200mm，非点云测得"
+    },
+    {
+      "id": "BRICK",
+      "name": "砖砌体",
+      "group": "建筑",
+      "suggested_use": "砖墙",
+      "fire_profile": null,
+      "fire_ready": false,
+      "current_behavior": "只导热，不供燃",
+      "note": "200mm为项目厚度；发射率0.9为FDS默认假设"
+    },
+    {
+      "id": "GYPSUM",
+      "name": "石膏板",
+      "group": "建筑",
+      "suggested_use": "隔墙面板、吊顶",
+      "fire_profile": null,
+      "fire_ready": false,
+      "current_behavior": "只导热，不供燃",
+      "note": "不模拟纸面燃烧、脱水及脱落"
+    },
+    {
+      "id": "MARINITE",
+      "name": "Marinite隔热板",
+      "group": "建筑",
+      "suggested_use": "隔热衬板",
+      "fire_profile": null,
+      "fire_ready": false,
+      "current_behavior": "只导热，不供燃",
+      "note": "特定板材，不代指所有岩棉和防火板"
+    },
+    {
+      "id": "GLASS",
+      "name": "普通玻璃",
+      "group": "建筑",
+      "suggested_use": "窗、玻璃隔板",
+      "fire_profile": null,
+      "fire_ready": false,
+      "current_behavior": "只导热，不供燃",
+      "note": "不模拟受热破裂和透射"
+    },
+    {
+      "id": "STEEL",
+      "name": "钢",
+      "group": "金属",
+      "suggested_use": "支腿、钢柜、机架",
+      "fire_profile": null,
+      "fire_ready": false,
+      "current_behavior": "只导热，不供燃",
+      "note": "3mm为项目厚度；高发射率不代表光亮钢"
+    },
+    {
+      "id": "ALUMINUM",
+      "name": "低发射率铝表面",
+      "group": "金属",
+      "suggested_use": "确认材质后的铝板、铝壳",
+      "fire_profile": null,
+      "fire_ready": false,
+      "current_behavior": "只导热，不供燃",
+      "note": "发射率0.1不代表涂漆或氧化铝表面"
+    },
+    {
+      "id": "PINE",
+      "name": "松木参考板",
+      "group": "木材和板材",
+      "suggested_use": "桌面、木椅、木板",
+      "fire_profile": "PINE_FIRE",
+      "fire_ready": true,
+      "current_behavior": "达温后按RAMP供燃",
+      "note": "300℃为选定阈值；不是全部木家具实测燃点"
+    },
+    {
+      "id": "MDF",
+      "name": "MDF密度板",
+      "group": "木材和板材",
+      "suggested_use": "桌面、柜板、门板",
+      "fire_profile": null,
+      "fire_ready": false,
+      "current_behavior": "可燃参考材料，当前只导热，缺起燃及HRR配置",
+      "note": "FDS官方等效试样参数；尚未配置达温燃烧"
+    },
+    {
+      "id": "PLYWOOD",
+      "name": "Douglas fir胶合板",
+      "group": "木材和板材",
+      "suggested_use": "家具板、隔板",
+      "fire_profile": null,
+      "fire_ready": false,
+      "current_behavior": "可燃参考材料，当前只导热，缺起燃及HRR配置",
+      "note": "FPL官方等效试样参数；非任意胶合板通用常数"
+    },
+    {
+      "id": "OSB",
+      "name": "OSB定向刨花板",
+      "group": "木材和板材",
+      "suggested_use": "装修板、隔板",
+      "fire_profile": null,
+      "fire_ready": false,
+      "current_behavior": "可燃参考材料，当前只导热，缺起燃及HRR配置",
+      "note": "参考试样；未考虑含水率、方向性"
+    },
+    {
+      "id": "PMMA",
+      "name": "PMMA亚克力",
+      "group": "塑料",
+      "suggested_use": "塑料隔板、罩壳",
+      "fire_profile": null,
+      "fire_ready": false,
+      "current_behavior": "可燃参考材料，当前只导热，缺起燃及HRR配置",
+      "note": "不模拟透明辐射透射、熔融和滴落"
+    },
+    {
+      "id": "PVC",
+      "name": "PVC参考试样",
+      "group": "塑料",
+      "suggested_use": "确认材质后的PVC板、线槽",
+      "fire_profile": null,
+      "fire_ready": false,
+      "current_behavior": "可燃参考材料，当前只导热，缺起燃及HRR配置",
+      "note": "配方差异大；不计算HCl及烟毒性"
+    },
+    {
+      "id": "ABS",
+      "name": "ABS参考试样",
+      "group": "塑料",
+      "suggested_use": "确认材质后的电脑外壳、键盘壳",
+      "fire_profile": null,
+      "fire_ready": false,
+      "current_behavior": "可燃参考材料，当前只导热，缺起燃及HRR配置",
+      "note": "识别为电脑不等于已确认是ABS"
+    },
+    {
+      "id": "UPHOLSTERY",
+      "name": "软包复合参考层",
+      "group": "软装",
+      "suggested_use": "沙发、软包椅表面",
+      "fire_profile": "UPHOLSTERY_FIRE",
+      "fire_ready": true,
+      "current_behavior": "达温后按RAMP供燃",
+      "note": "4.21mm为等效层；360℃借用另一泡沫试验，未对家具标定"
+    },
+    {
+      "id": "CARPET",
+      "name": "高绒尼龙地毯",
+      "group": "软装",
+      "suggested_use": "地毯表层",
+      "fire_profile": null,
+      "fire_ready": false,
+      "current_behavior": "可燃参考材料，当前只导热，缺起燃及HRR配置",
+      "note": "不能代替任意窗帘、棉布或其他地毯"
+    }
+  ],
+  "catalog_notes": [
+    "材料库为可选参考预设，另有UNKNOWN几何占位。",
+    "统一字段、单位、单层一维导热接口；不同材料保留各自物性、厚度及火行为。",
+    "条目可在objects、parts、overrides中按ID选用；逐个实心确认优先于默认预设。",
+    "仅PINE和UPHOLSTERY配置了温度触发规定HRR曲线，其余新增材料只导热。",
+    "不供燃不代表实物通过不燃认证。新增矿物和金属条目的combustible=null表示未作产品燃烧性能认定。",
+    "所有条目只实现当前常数近似；无固相热解、熔融或破坏。HT3D模式支持横向固体导热；surface1d模式不支持。",
+    "HT3D额外提供PU_FOAM整体泡沫参数；旧16项目录和厚度描述针对表层预设，不能用来证明真实内部构造。"
+  ]
+}

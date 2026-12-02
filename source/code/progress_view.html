@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>点云生成进度 · ScanToFDS</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --background: #111923;
+            --surface: #192431;
+            --border: #2d3d4d;
+            --text: #eaf0f5;
+            --muted: #a3b4c3;
+            --accent: #8ddac4;
+            --amber: #f4c579;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--background);
+            color: var(--text);
+            font: 14px/1.55 system-ui, "Microsoft YaHei", sans-serif;
+        }
+        .header {
+            min-height: 60px;
+            padding: 13px max(24px, calc((100vw - 1120px) / 2));
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            background: #141e29;
+            border-bottom: 1px solid var(--border);
+        }
+        .brand { font-weight: 700; letter-spacing: .035em; }
+        button {
+            color: var(--text);
+            font: inherit;
+            cursor: pointer;
+            border: 1px solid #3d5264;
+            border-radius: 7px;
+            background: #223341;
+            padding: 6px 12px;
+        }
+        button:disabled { opacity: .45; cursor: default; }
+        button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+        .switcher { display: flex; flex-wrap: wrap; gap: 4px; }
+        .switcher button[aria-pressed="true"] { background: #285246; border-color: #519e89; }
+        .live { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; color: var(--accent); }
+        .live::before { content: ""; width: 8px; height: 8px; background: currentColor; border-radius: 50%; }
+        .live[data-status="failed"], .live[data-status="offline"] { color: var(--amber); }
+        main {
+            width: min(1120px, calc(100% - 48px));
+            margin: 32px auto;
+            display: grid;
+            grid-template-columns: minmax(175px, .5fr) minmax(0, 1.8fr);
+            gap: 20px;
+            align-items: start;
+        }
+        .summary { grid-column: 1/-1; }
+        h1 { font-size: clamp(24px, 4vw, 34px); line-height: 1.18; margin: 0 0 8px; }
+        h2 { font-size: 15px; margin: 0; }
+        p { margin: 0; }
+        .muted, #elapsed { color: var(--muted); }
+        #message { margin-top: 7px; overflow-wrap: anywhere; white-space: pre-line; }
+        .card {
+            min-width: 0;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            background: var(--surface);
+            overflow: hidden;
+        }
+        .card-head {
+            padding: 13px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        ol { padding: 7px 14px 13px; margin: 0; list-style: none; }
+        li { position: relative; min-height: 64px; padding: 13px 0 10px 34px; }
+        li:not(:last-child) { border-bottom: 1px solid #253442; }
+        li::before {
+            content: "";
+            position: absolute;
+            left: 4px;
+            top: 18px;
+            width: 12px;
+            height: 12px;
+            border: 1px solid #718394;
+            border-radius: 50%;
+        }
+        li[data-status="current"]::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px #8ddac424; }
+        li[data-status="done"]::before { content: "✓"; color: var(--accent); border-color: var(--accent); font: 11px/13px system-ui; text-align: center; }
+        li[data-status="skipped"]::before { content: "−"; color: var(--muted); font: 11px/13px system-ui; text-align: center; }
+        li[data-status="failed"]::before { background: var(--amber); border-color: var(--amber); }
+        li .title { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        li .state { color: var(--muted); font-size: 12px; }
+        li[data-status="current"] .state { color: var(--accent); }
+        li .description { margin-top: 3px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+        .stack { display: grid; min-width: 0; gap: 16px; }
+        #previewTitle { align-self: center; }
+        #previewNote { margin-top: 2px; color: var(--muted); font-size: 12px; }
+        #previewCount { text-align: right; }
+        .preview-body {
+            position: relative;
+            display: grid;
+            min-height: 260px;
+            place-items: center;
+            background: radial-gradient(ellipse at 54% 36%, #183240, #101a26 76%);
+        }
+        canvas { display: block; width: 100%; height: auto; }
+        #canvas.entering { animation: appear .28s ease-out; }
+        @keyframes appear { from { opacity: .48; } to { opacity: 1; } }
+        @media (prefers-reduced-motion: reduce) { #canvas.entering { animation: none; } }
+        #previewEmpty { padding: 22px; text-align: center; }
+        .playbar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 11px 12px;
+            border-top: 1px solid var(--border);
+        }
+        #playFrames { min-width: 74px; }
+        #frameNumber { margin-left: 4px; font-variant-numeric: tabular-nums; color: var(--muted); }
+        #frameSeek { flex: 1 1 115px; min-width: 65px; max-width: 260px; accent-color: var(--accent); }
+        #changeLegend, #openingLegend { white-space: nowrap; }
+        #changeLegend { margin-left: auto; color: #8ee9d3; }
+        #changeLegend::before { content: "◼"; margin-right: 5px; }
+        #openingLegend { color: #f4c579; }
+        #openingLegend::before { content: "┄"; margin-right: 5px; }
+        #frameStrip {
+            position: relative;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            border-top: 1px solid var(--border);
+            padding: 10px 12px;
+            scrollbar-color: #405968 transparent;
+        }
+        .frame-tile {
+            flex: 0 0 110px;
+            text-align: left;
+            padding: 0;
+            line-height: 1.3;
+            background: #142230;
+            overflow: hidden;
+        }
+        .frame-tile[aria-current="true"] { border-color: var(--accent); background: #254239; }
+        .frame-tile canvas { background: #101c28; }
+        .frame-tile span { display: block; padding: 5px 7px 7px; overflow-wrap: anywhere; }
+        .metric-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .metric { min-width: 0; padding: 9px 14px; color: var(--muted); border-right: 1px solid var(--border); }
+        .metric:last-child { border-right: 0; }
+        .metric strong { display: block; color: var(--text); font-size: 19px; font-variant-numeric: tabular-nums; }
+        #logs {
+            padding: 12px 15px;
+            margin: 0;
+            max-height: 170px;
+            min-height: 90px;
+            overflow: auto;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+            font: 12px/1.55 ui-monospace, Consolas, monospace;
+            color: #c2d0db;
+        }
+        .diagnostics > summary { cursor: pointer; color: var(--muted); padding: 10px 15px; }
+        #dialogPanel { display: none; min-width: 0; }
+        #dialogPanel .card-head { align-items: center; }
+        a { color: var(--accent); text-underline-offset: 3px; }
+        iframe { border: 0; display: block; width: 100%; height: calc(100dvh - 150px); min-height: 530px; background: #e8eef1; }
+        footer { width: min(1120px, calc(100% - 48px)); margin: -5px auto 25px; color: var(--muted); font: 12px/1.6 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+        main.has-dialog { width: calc(100% - 24px); margin: 12px auto; gap: 12px; grid-template-columns: 235px minmax(0, 1fr); }
+        main.has-dialog .summary { grid-column: 1; grid-row: 1; }
+        main.has-dialog h1 { font-size: 18px; }
+        main.has-dialog .stages { grid-column: 1; grid-row: 2; }
+        main.has-dialog .stack { display: none; }
+        main.has-dialog #dialogPanel { display: block; grid-column: 2; grid-row: 1 / 3; }
+        [hidden] { display: none !important; }
+        @media (max-width: 780px) {
+            .header { padding-inline: 14px; }
+            main, main.has-dialog { width: calc(100% - 24px); grid-template-columns: minmax(0, 1fr); margin: 20px auto; }
+            main .summary, main.has-dialog .summary, main.has-dialog .stages, main.has-dialog #dialogPanel { grid-column: 1; grid-row: auto; }
+            main:not(.has-dialog) .stack { grid-row: 2; }
+            .preview-body { min-height: 190px; }
+            main.has-dialog .stages { display: none; }
+            iframe { height: 80vh; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="brand">ScanToFDS</div>
+        <nav class="switcher" id="viewSwitcher" aria-label="页面视图" hidden>
+            <button id="previewTab" type="button" aria-pressed="true">生成回放</button>
+            <button id="dialogTab" type="button" aria-pressed="false">打开工作台</button>
+        </nav>
+        <span id="connection" class="live" aria-live="polite">正在连接</span>
+    </header>
+    <main id="main">
+        <section class="summary" aria-live="polite">
+            <h1 id="current">正在读取点云</h1>
+            <p id="elapsed"></p>
+            <p id="message"></p>
+        </section>
+        <section class="stages card" aria-label="生成步骤">
+            <div class="card-head"><h2>生成步骤</h2></div>
+            <ol id="stages"></ol>
+        </section>
+        <div class="stack">
+            <section class="card" aria-label="三维生成回放">
+                <div class="card-head">
+                    <div>
+                        <h2 id="previewTitle">三维生成回放</h2>
+                        <p id="previewNote" hidden></p>
+                    </div>
+                    <span class="muted" id="previewCount"></span>
+                </div>
+                <div class="preview-body">
+                    <canvas id="canvas" width="900" height="510" tabindex="0" aria-label="点云和物块的三维分步预览" hidden></canvas>
+                    <p id="previewEmpty" class="muted">读取到可预览的数据后会在这里显示。</p>
+                </div>
+                <div class="playbar" id="playbar" hidden>
+                    <button id="prevFrame" type="button" aria-label="上一帧">上一帧</button>
+                    <button id="playFrames" type="button">暂停</button>
+                    <button id="nextFrame" type="button" aria-label="下一帧">下一帧</button>
+                    <span id="frameNumber"></span>
+                    <input id="frameSeek" type="range" min="1" max="1" value="1" aria-label="回放进度">
+                    <button id="latestReviewedFrame" type="button" hidden>查看最新复核模型</button>
+                    <span id="changeLegend" hidden>本步新增或调整</span>
+                    <span id="openingLegend" hidden>开口</span>
+                </div>
+                <div id="frameStrip" aria-label="已生成的三维阶段" hidden></div>
+                <div class="metric-row" aria-label="实际记录">
+                    <div class="metric"><strong id="points">—</strong>原始点</div>
+                    <div class="metric"><strong id="representatives">—</strong>推理代表点</div>
+                    <div class="metric"><strong id="obst">—</strong>草稿 OBST</div>
+                </div>
+            </section>
+            <details class="card diagnostics">
+                <summary>运行记录</summary>
+                <pre id="logs">等待程序输出…</pre>
+            </details>
+        </div>
+        <section id="dialogPanel" class="card">
+            <div class="card-head">
+                <h2 id="dialogTitle">模型工作台</h2>
+                <a id="dialogLink" target="_blank" rel="noopener noreferrer">在独立标签打开</a>
+            </div>
+            <iframe id="dialogFrame" title="FDS 模型工作台"></iframe>
+        </section>
+    </main>
+    <footer id="source"></footer>
+    <script>
+        const byId = id => document.getElementById(id);
+        const number = new Intl.NumberFormat('zh-CN');
+        const stageStatuses = {
+            current: '进行中', pending: '待开始', done: '完成',
+            skipped: '跳过', failed: '出错', cancelled: '取消'
+        };
+        const terminalTitles = {done: '生成完成', failed: '生成中止', cancelled: '已取消生成'};
+        const previewTitles = {raw: '原始点云', sampled: '体素代表点', labels: '点云分类', geometry: '结构化几何'};
+        const objectActions = {add: '绘制', update: '调整', remove: '移除', redraw: '重绘'};
+        const semanticKeys = {
+            desk: 'table', cabinet: 'bookcase', seat: 'chair', stool: 'chair',
+            glass: 'window', door_leaf: 'door', opening: 'door'
+        };
+        const thumbnailCount = 11;
+        const frameDelayMs = 920 / 4;
+        const frames = [];
+        const partKinds = new WeakMap();
+        let semanticFrame = null;
+        let previousGeometry = null;
+        let loadedRevision = 0;
+        let expectedRevision = 0;
+        let frameIndex = -1;
+        let playbackTimer = null;
+        let playing = true;
+        let runStatus = 'running';
+        let requestedReplay = false;
+        let dialogURL = null;
+        let wallOpacity = 70;
+        window.addEventListener('message', event => {
+            if (!dialogURL || event.source !== byId('dialogFrame').contentWindow ||
+                event.origin !== new URL(dialogURL).origin) return;
+            if (event.data?.type === 'fds-wall-opacity-request') {
+                event.source.postMessage({type:'fds-wall-opacity',value:wallOpacity},event.origin);
+                return;
+            }
+            if (event.data?.type !== 'fds-wall-opacity') return;
+            const value = event.data.value;
+            if (Number.isInteger(value) && value >= 0 && value <= 100) wallOpacity = value;
+        });
+        let enteredWorkbench = false;
+        let logText;
+        let stageText;
+
+        function stageList(stages) {
+            const signature = JSON.stringify(stages);
+            if (signature === stageText) return;
+            stageText = signature;
+            byId('stages').replaceChildren(...stages.map(stage => {
+                const item = document.createElement('li');
+                item.dataset.status = stage.status;
+                if (stage.status === 'current') item.setAttribute('aria-current', 'step');
+                const title = document.createElement('div');
+                title.className = 'title';
+                const label = document.createElement('strong');
+                label.textContent = stage.label;
+                const state = document.createElement('span');
+                state.className = 'state';
+                state.textContent = stageStatuses[stage.status];
+                title.append(label, state);
+                item.append(title);
+                if (stage.detail) {
+                    const detail = document.createElement('p');
+                    detail.className = 'description';
+                    detail.textContent = stage.detail;
+                    item.append(detail);
+                }
+                return item;
+            }));
+        }
+
+        function color(values) {
+            return values?.length >= 3 ? 'rgb(' + values.slice(0, 3).join(',') + ')' : '#9cb8c9';
+        }
+
+        function projector(rows, canvas, padding) {
+            const origin = rows[0];
+            const local = row => {
+                const x = row[0] - origin[0];
+                const y = row[1] - origin[1];
+                const z = row[2] - origin[2];
+                return [.82 * (x - y), .40 * (x + y) - .92 * z, x + y + z];
+            };
+            const projected = rows.map(local);
+            let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+            for (const [x, y] of projected) {
+                x0 = Math.min(x0, x);
+                x1 = Math.max(x1, x);
+                y0 = Math.min(y0, y);
+                y1 = Math.max(y1, y);
+            }
+            const scale = Math.min((canvas.width - 2 * padding) / Math.max(.0001, x1 - x0),
+                                   (canvas.height - 2 * padding) / Math.max(.0001, y1 - y0));
+            return row => {
+                const [x, y, depth] = local(row);
+                return [(x - (x1 + x0) / 2) * scale + canvas.width / 2,
+                        (y - (y1 + y0) / 2) * scale + canvas.height / 2, depth];
+            };
+        }
+
+        let sceneBounds = null;
+
+        function boxMembership(box) {
+            const [origin] = box.corners;
+            const axes = [1, 2, 4].map(index => {
+                const end = box.corners[index];
+                const vector = end.map((value, axis) => value - origin[axis]);
+                const length = Math.hypot(...vector);
+                return {direction: vector.map(value => value / (length || 1)), length};
+            });
+            const lo = origin.map((_, axis) => Math.min(...box.corners.map(row => row[axis])) - .11);
+            const hi = origin.map((_, axis) => Math.max(...box.corners.map(row => row[axis])) + .11);
+            return point => {
+                if (lo.some((value, axis) => point[axis] < value || point[axis] > hi[axis])) return false;
+                const delta = origin.map((value, axis) => point[axis] - value);
+                return axes.every(({direction, length}) => {
+                    const along = direction.reduce((sum, value, axis) => sum + value * delta[axis], 0);
+                    return along >= -.11 && along <= length + .11;
+                });
+            };
+        }
+
+        function fittedPoints(kind, parts) {
+            const key = semanticKeys[kind] || kind;
+            const category = semanticFrame?.classes.find(item => item.key === key);
+            const matches = new Set();
+            if (!category) return matches;
+            const tests = parts.map(boxMembership);
+            semanticFrame.points.forEach((point, index) => {
+                if (point[6] === category.id && tests.some(contains => contains(point))) matches.add(index);
+            });
+            return matches;
+        }
+
+        function categoryChanges(steps) {
+            const grouped = new Map();
+            for (const step of steps) {
+                const label = step.name.replace(/\s+\d+$/, '');
+                if (!grouped.has(step.kind)) {
+                    grouped.set(step.kind, {kind: step.kind, label, actions: new Set(),
+                                            boxes: [], holes: [], previous_boxes: [], previous_holes: []});
+                }
+                const group = grouped.get(step.kind);
+                if (group.label !== label && (step.kind === 'door' || step.kind === 'window')) {
+                    group.label = step.kind === 'door' ? '门' : '窗';
+                }
+                group.actions.add(step.action);
+                for (const key of ['boxes', 'holes', 'previous_boxes', 'previous_holes']) group[key].push(...step[key]);
+            }
+            return [...grouped.values()];
+        }
+
+        function rememberPartKinds(frame, groups) {
+            const partKey = part => JSON.stringify([part.kind, part.corners]);
+            for (const key of ['boxes', 'holes']) {
+                const previous = new Map((previousGeometry?.[key] || []).map(part => [partKey(part), partKinds.get(part)]));
+                for (const part of frame[key] || []) {
+                    const kind = previous.get(partKey(part));
+                    if (kind) partKinds.set(part, kind);
+                }
+                for (const group of groups) {
+                    group[key].forEach(index => partKinds.set(frame[key][index], group.kind));
+                }
+            }
+        }
+
+        function changeSeries(groups, previous, current, currentKey, previousKey) {
+            const incoming = new Map();
+            const outgoing = new Map();
+            groups.forEach((group, index) => {
+                group[currentKey].forEach(part => incoming.set(part, index));
+                group[previousKey].forEach(part => outgoing.set(part, index));
+            });
+            return {incoming, outgoing, before: previous || [], after: current || []};
+        }
+
+        function visibility(series, step) {
+            const shown = series.before.filter((_, index) => (series.outgoing.get(index) ?? Infinity) > step);
+            series.incoming.forEach((appears, index) => {
+                if (appears <= step && series.after[index]) shown.push(series.after[index]);
+            });
+            return shown;
+        }
+
+        function geometryFrames(frame) {
+            const groups = categoryChanges(frame.object_steps || []);
+            rememberPartKinds(frame, groups);
+            const boxes = changeSeries(groups, previousGeometry?.boxes, frame.boxes, 'boxes', 'previous_boxes');
+            const holes = changeSeries(groups, previousGeometry?.holes, frame.holes, 'holes', 'previous_holes');
+            const result = [];
+            groups.forEach((group, index) => {
+                const {kind, label, actions} = group;
+                const series = {boxes, holes, index};
+                const removed = actions.has('remove');
+                const added = actions.has('add');
+                const updated = actions.has('update');
+                const removeOnly = removed && !added && !updated;
+                const action = removed && added ? 'redraw' : updated ? 'update' : removeOnly ? 'remove' : 'add';
+                const focused = new Set(removeOnly
+                    ? [...group.previous_boxes.map(part => boxes.before[part]), ...group.previous_holes.map(part => holes.before[part])]
+                    : [...visibility(boxes, index), ...visibility(holes, index)].filter(part => partKinds.get(part) === kind));
+                if (!focused.size) return;
+                if (added && !removed) {
+                    const matches = fittedPoints(kind, [...focused]);
+                    if (matches.size) {
+                        result.push({kind: 'labels', points: semanticFrame.points, pointFocus: matches,
+                                     label: '聚焦 · ' + label, note: '该类物体拟合范围内的预测点'});
+                    }
+                }
+                result.push({kind: 'geometry', label: objectActions[action] + ' · ' + label,
+                             note: frame.label, series, focused, action});
+            });
+            return result;
+        }
+
+        function drawData(frame) {
+            if (!frame.series) return {boxes: frame.boxes || [], holes: frame.holes || []};
+            const {boxes, holes, index} = frame.series;
+            const models = visibility(boxes, index);
+            const openings = visibility(holes, index);
+            if (frame.action === 'remove') {
+                frame.focused.forEach(part => (boxes.before.includes(part) ? models : openings).push(part));
+            }
+            return {boxes: models, holes: openings};
+        }
+
+        function drawWire(context, corners) {
+            context.beginPath();
+            for (let i = 0; i < corners.length; i++) {
+                for (const axis of [1, 2, 4]) {
+                    const other = i ^ axis;
+                    if (other > i && other < corners.length) {
+                        context.moveTo(corners[i][0], corners[i][1]);
+                        context.lineTo(corners[other][0], corners[other][1]);
+                    }
+                }
+            }
+            context.stroke();
+        }
+
+        function paint(canvas, preview, small = false, view = drawData(preview)) {
+            const {boxes: geometries, holes} = view;
+            const geometry = preview.kind === 'geometry';
+            const points = geometry ? [...geometries, ...holes].flatMap(box => box.corners) : preview.points || [];
+            const context = canvas.getContext('2d');
+            if (!context || !points.length) return 0;
+            const fit = sceneBounds?.length ? sceneBounds : points;
+            const project = projector(fit, canvas, small ? 8 : 32);
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            if (geometry) {
+                const faces = [];
+                const wires = [];
+                const frontFaces = [[4,5,7,6], [2,3,7,6], [1,3,7,5]];
+                for (const box of geometries) {
+                    const corners = box.corners.map(project);
+                    const active = preview.focused?.has(box);
+                    const stroke = active ? (preview.action === 'remove' ? '#f4c579' : '#8ee9d3') : color(box.rgb);
+                    if (!small && box.kind !== 'ceiling') {
+                        for (const face of frontFaces) {
+                            const quad = face.map(index => corners[index]);
+                            const opacity = active ? .32 : preview.focused ? .045 : .12;
+                            faces.push({quad, stroke, opacity, depth: quad.reduce((sum, row) => sum + row[2], 0), active});
+                        }
+                    }
+                    wires.push({corners, stroke, active, ceiling: box.kind === 'ceiling'});
+                }
+                faces.sort((a, b) => Number(Boolean(a.active)) - Number(Boolean(b.active)) || a.depth - b.depth);
+                for (const {quad, stroke, opacity} of faces) {
+                    context.fillStyle = stroke;
+                    context.globalAlpha = opacity;
+                    context.beginPath();
+                    context.moveTo(quad[0][0], quad[0][1]);
+                    quad.slice(1).forEach(row => context.lineTo(row[0], row[1]));
+                    context.closePath();
+                    context.fill();
+                }
+                wires.sort((a, b) => Number(Boolean(a.active)) - Number(Boolean(b.active)));
+                for (const {corners, stroke, active, ceiling} of wires) {
+                    context.strokeStyle = stroke;
+                    context.globalAlpha = active ? 1 : preview.focused ? .19 : ceiling ? .26 : .64;
+                    context.lineWidth = small ? (active ? 1.25 : .6) : active ? 2.1 : 1;
+                    context.setLineDash(active && preview.action === 'remove' ? [5, 4] : []);
+                    drawWire(context, corners);
+                }
+                context.setLineDash([]);
+                if (holes.length) {
+                    context.strokeStyle = '#f4c579';
+                    context.setLineDash(small ? [2, 2] : [5, 4]);
+                    for (const hole of holes) {
+                        const active = preview.focused?.has(hole);
+                        context.globalAlpha = active ? 1 : preview.focused ? .2 : .82;
+                        context.lineWidth = small ? (active ? 1.25 : .5) : active ? 2.3 : 1.3;
+                        drawWire(context, hole.corners.map(project));
+                    }
+                    context.setLineDash([]);
+                }
+            } else {
+                const step = small ? Math.max(1, Math.ceil(points.length / 420)) : 1;
+                const dots = [];
+                for (let i = 0; i < points.length; i++) {
+                    const row = points[i];
+                    const active = preview.pointFocus?.has(i);
+                    if (active || i % step === 0) dots.push([...project(row), row, Boolean(active)]);
+                }
+                dots.sort((a, b) => Number(a[4]) - Number(b[4]) || b[2] - a[2]);
+                const width = small ? 1.35 : (preview.kind === 'sampled' ? 2.7 : 2.15);
+                for (const [x, y, , row, active] of dots) {
+                    context.globalAlpha = active ? 1 : preview.pointFocus ? .18 : .82;
+                    context.fillStyle = active ? '#ffdc87' : preview.kind === 'labels' ? '#91a9bd' : color(row.slice(3));
+                    const size = active ? (small ? 1.85 : 3.4) : width;
+                    context.fillRect(x, y, size, size);
+                }
+            }
+            context.globalAlpha = 1;
+            return geometry ? geometries.length + holes.length : points.length;
+        }
+
+        function setPane(dialog) {
+            const showDialog = Boolean(dialog && dialogURL);
+            if (showDialog) enteredWorkbench = true;
+            byId('main').classList.toggle('has-dialog', showDialog);
+            byId('previewTab').setAttribute('aria-pressed', String(!showDialog));
+            byId('dialogTab').setAttribute('aria-pressed', String(showDialog));
+        }
+
+        function updateControls() {
+            const last = frameIndex === frames.length - 1;
+            byId('prevFrame').disabled = frameIndex <= 0;
+            byId('nextFrame').disabled = last;
+            byId('playFrames').textContent = playing ? '暂停' : last ? '重播' : '播放';
+            byId('frameNumber').textContent = (frameIndex + 1) + ' / ' + frames.length;
+            const seek = byId('frameSeek');
+            seek.max = frames.length;
+            seek.value = frameIndex + 1;
+            seek.disabled = frames.length <= 1;
+            seek.setAttribute('aria-valuetext', (frameIndex + 1) + ' / ' + frames.length + ' · ' + frames[frameIndex].label);
+        }
+
+        function renderStrip() {
+            if (frameIndex < 0) return;
+            const strip = byId('frameStrip');
+            const start = Math.min(Math.max(0, frameIndex - 4), Math.max(0, frames.length - thumbnailCount));
+            const end = Math.min(start + thumbnailCount, frames.length);
+            const existing = new Map([...strip.children].map(tile => [Number(tile.dataset.index), tile]));
+            for (const [index, tile] of existing) {
+                if (index < start || index >= end) tile.remove();
+            }
+            for (let index = start; index < end; index++) {
+                let tile = existing.get(index);
+                if (!tile) {
+                    tile = document.createElement('button');
+                    tile.className = 'frame-tile';
+                    tile.type = 'button';
+                    tile.dataset.index = index;
+                    const mini = document.createElement('canvas');
+                    mini.width = 108;
+                    mini.height = 56;
+                    mini.setAttribute('aria-hidden', 'true');
+                    paint(mini, frames[index], true);
+                    const label = document.createElement('span');
+                    label.textContent = frames[index].label || previewTitles[frames[index].kind];
+                    tile.append(mini, label);
+                    tile.addEventListener('click', () => chooseFrame(index));
+                    const next = [...strip.children].find(node => Number(node.dataset.index) > index);
+                    strip.insertBefore(tile, next || null);
+                }
+                tile.setAttribute('aria-current', String(index === frameIndex));
+            }
+            const selected = existing.get(frameIndex) || strip.querySelector('[aria-current="true"]');
+            if (selected.offsetLeft < strip.scrollLeft) strip.scrollLeft = selected.offsetLeft;
+            else if (selected.offsetLeft + selected.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+                strip.scrollLeft = selected.offsetLeft + selected.offsetWidth - strip.clientWidth + 10;
+            }
+        }
+
+        function displayFrame(index) {
+            if (!frames[index]) return;
+            const preview = frames[index];
+            frameIndex = index;
+            const canvas = byId('canvas');
+            const view = drawData(preview);
+            const shown = paint(canvas, preview, false, view);
+            if (!shown) {
+                canvas.hidden = true;
+                byId('previewEmpty').hidden = false;
+                byId('previewEmpty').textContent = formatAppText('这一阶段没有生成可显示的几何。');
+            } else {
+                canvas.classList.remove('entering');
+                void canvas.offsetWidth;
+                canvas.classList.add('entering');
+                canvas.hidden = false;
+                byId('previewEmpty').hidden = true;
+            }
+            byId('playbar').hidden = false;
+            byId('previewTitle').textContent = preview.label || previewTitles[preview.kind] || '三维生成回放';
+            const stageNote = preview.kind === 'geometry' ? (preview.reviewed ? '已提交的几何修改' : '复核前草稿') : '';
+            const note = [stageNote, preview.note].filter(Boolean).join(' · ');
+            byId('previewNote').textContent = note;
+            byId('previewNote').hidden = !note;
+            const isGeometry = preview.kind === 'geometry';
+            if (isGeometry) {
+                const prefix = preview.action === 'remove' ? '移除 ' : preview.focused ? '高亮 ' : '';
+                const included = part => !preview.focused || preview.focused.has(part);
+                const labels = [];
+                const count = view.boxes.filter(included).length;
+                const openings = view.holes.filter(included).length;
+                if (count || !openings) labels.push(number.format(count) + ' 个物块');
+                if (openings) labels.push(number.format(openings) + ' 处开口');
+                byId('previewCount').textContent = prefix + labels.join(' · ');
+            } else if (preview.pointFocus) {
+                byId('previewCount').textContent = '高亮 ' + number.format(preview.pointFocus.size) + ' 个点';
+            } else {
+                byId('previewCount').textContent = '显示 ' + number.format(shown) + ' / ' + number.format(preview.count) + ' 个点';
+            }
+            const focusedOpening = view.holes.some(hole => preview.focused?.has(hole)) &&
+                !view.boxes.some(box => preview.focused?.has(box));
+            byId('changeLegend').textContent = preview.pointFocus ? '本帧预测点' :
+                preview.action === 'remove' ? '本帧移除' : focusedOpening ? '本帧开口' : '本帧同类物体';
+            byId('changeLegend').style.color = preview.pointFocus || preview.action === 'remove' || focusedOpening ? 'var(--amber)' : '';
+            byId('changeLegend').hidden = !preview.focused && !preview.pointFocus;
+            byId('openingLegend').hidden = !view.holes.length || focusedOpening;
+            renderStrip();
+            updateControls();
+        }
+
+        function schedulePlayback() {
+            if (playbackTimer !== null || !playing) return;
+            if (frameIndex < frames.length - 1) {
+                playbackTimer = setTimeout(() => {
+                    playbackTimer = null;
+                    displayFrame(frameIndex + 1);
+                    schedulePlayback();
+                }, frameIndex < 0 ? 0 : frameDelayMs);
+            } else if (dialogURL && !requestedReplay && loadedRevision >= expectedRevision
+                       && byId('dialogTab').getAttribute('aria-pressed') !== 'true') {
+                playbackTimer = setTimeout(() => {
+                    playbackTimer = null;
+                    if (playing && frameIndex === frames.length - 1 && !requestedReplay && loadedRevision >= expectedRevision) setPane(true);
+                }, frameDelayMs);
+            } else if (runStatus !== 'running') {
+                playing = false;
+                updateControls();
+            }
+        }
+
+        function stopPlayback() {
+            playing = false;
+            clearTimeout(playbackTimer);
+            playbackTimer = null;
+        }
+
+        function chooseFrame(index) {
+            stopPlayback();
+            requestedReplay = true;
+            displayFrame(index);
+        }
+
+        function categoryFrames(frame) {
+            const pointsByClass = new Map(frame.classes.map(category => [category.id, new Set()]));
+            frame.points.forEach((point, index) => pointsByClass.get(point[6])?.add(index));
+            return frame.classes.filter(category => pointsByClass.get(category.id).size).map(category => ({
+                kind: 'labels', points: frame.points, pointFocus: pointsByClass.get(category.id),
+                label: '聚焦 · ' + category.label, note: '点云预测类别 · ' + number.format(category.count) + ' 个原始点'
+            }));
+        }
+
+        function expandFrame(frame) {
+            if (frame.reviewed) return [frame];
+            if (frame.kind === 'labels' && frame.semanticScope === 'source' && frame.classes?.length) {
+                semanticFrame = frame;
+                return categoryFrames(frame);
+            }
+            if (frame.kind === 'geometry') {
+                const pictures = geometryFrames(frame);
+                previousGeometry = frame;
+                return pictures.length ? pictures : [frame];
+            }
+            return [frame];
+        }
+
+        function addFrames(batch) {
+            const strip = byId('frameStrip');
+            for (const frame of batch) {
+                if (frame.revision <= loadedRevision) continue;
+                if (!sceneBounds?.length) sceneBounds = frame.points?.length ? frame.points : frame.boxes?.flatMap(box => box.corners);
+                frames.push(...expandFrame(frame));
+                loadedRevision = frame.revision;
+            }
+            strip.hidden = !frames.length;
+            byId('latestReviewedFrame').hidden = !frames.some(frame => frame.reviewed);
+            if (frameIndex < 0 && frames.length) displayFrame(0);
+            else if (frameIndex >= 0) {
+                updateControls();
+                renderStrip();
+            }
+            schedulePlayback();
+        }
+
+        byId('previewTab').addEventListener('click', () => {
+            requestedReplay = true;
+            setPane(false);
+        });
+        byId('dialogTab').addEventListener('click', () => {
+            requestedReplay = false;
+            setPane(true);
+        });
+        byId('prevFrame').addEventListener('click', () => {
+            if (frameIndex > 0) chooseFrame(frameIndex - 1);
+        });
+        byId('nextFrame').addEventListener('click', () => {
+            if (frameIndex < frames.length - 1) chooseFrame(frameIndex + 1);
+        });
+        byId('frameSeek').addEventListener('input', event => chooseFrame(Number(event.target.value) - 1));
+        byId('latestReviewedFrame').addEventListener('click', () => {
+            const index = frames.findLastIndex(frame => frame.reviewed);
+            if (index >= 0) chooseFrame(index);
+        });
+        byId('playFrames').addEventListener('click', () => {
+            if (playing) stopPlayback();
+            else {
+                playing = true;
+                if (frameIndex === frames.length - 1) displayFrame(0);
+                schedulePlayback();
+            }
+            updateControls();
+        });
+        byId('canvas').addEventListener('keydown', event => {
+            const next = frameIndex + (event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0);
+            if (next !== frameIndex && frames[next]) {
+                event.preventDefault();
+                chooseFrame(next);
+            }
+        });
+
+        async function readFrames() {
+            const response = await fetch('frames?after=' + loadedRevision, {cache: 'no-store'});
+            if (!response.ok) throw new Error('读取生成阶段失败');
+            const {frames: batch} = formatAppResponse(await response.json());
+            addFrames(batch);
+        }
+
+        async function displayState(state) {
+            runStatus = state.status;
+            expectedRevision = state.preview?.revision || 0;
+            const current = state.stages.find(stage => stage.id === state.stage);
+            byId('current').textContent = terminalTitles[state.status] || current?.label || '生成模型';
+            byId('message').textContent = state.message || current?.detail || '';
+            byId('elapsed').textContent = '已用 ' + number.format(state.elapsed) + ' 秒';
+            byId('source').textContent = '程序入口 ' + state.source;
+            byId('connection').dataset.status = state.status;
+            byId('connection').textContent = terminalTitles[state.status] || '本地运行';
+            stageList(state.stages);
+            for (const metric of ['points', 'representatives', 'obst']) {
+                byId(metric).textContent = state.counts[metric] === undefined ? '—' : number.format(state.counts[metric]);
+            }
+            const recent = state.logs.map(row => '[' + row.elapsed + ' 秒] ' + row.text).join('\n');
+            if (recent && recent !== logText) {
+                logText = recent;
+                const logs = byId('logs');
+                logs.textContent = recent;
+                logs.scrollTop = logs.scrollHeight;
+            }
+            if (state.dialog !== dialogURL) {
+                dialogURL = state.dialog;
+                byId('viewSwitcher').hidden = !dialogURL;
+                if (dialogURL) {
+                    byId('dialogTitle').textContent = current?.label || '模型工作台';
+                    byId('dialogTab').textContent = '打开' + (current?.label || '工作台');
+                    byId('dialogLink').href = dialogURL;
+                    byId('dialogFrame').src = dialogURL;
+                    if (enteredWorkbench) setPane(true);
+                } else {
+                    setPane(false);
+                    byId('dialogFrame').removeAttribute('src');
+                    byId('dialogLink').removeAttribute('href');
+                }
+            }
+            if (expectedRevision > loadedRevision) await readFrames();
+            schedulePlayback();
+        }
+
+        async function poll() {
+            try {
+                const response = await fetch('state', {cache: 'no-store'});
+                if (!response.ok) throw new Error('读取状态失败');
+                const state = formatAppResponse(await response.json());
+                await displayState(state);
+                if (state.status !== 'running') return;
+            } catch {
+                if (runStatus !== 'running') {
+                    schedulePlayback();
+                    return;
+                }
+                byId('connection').dataset.status = 'offline';
+                byId('connection').textContent = '连接暂不可用 · 正在重试';
+            }
+            setTimeout(poll, 700);
+        }
+        poll();
+    </script>
+</body>
+</html>

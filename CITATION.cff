@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite ScanToFDS if you use it in your research."
+title: "ScanToFDS (Scan to Fire Dynamics Simulator)"
+type: software
+license: MIT
+authors:
+  - given-names: Xinming
+    family-names: Xiao
+    email: xiaoxm8@mail2.sysu.edu.cn
+  - given-names: Pingjian
+    family-names: Ming
+    email: mingpj@mail.sysu.edu.cn
+abstract: "Converts indoor point clouds into editable Fire Dynamics Simulator input files."
+keywords:
+  - point cloud
+  - fire dynamics simulator
+  - fire simulation
+  - semantic segmentation

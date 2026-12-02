@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest a new feature or an improvement to ScanToFDS.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Use case
+      description: Describe what you are trying to do and where you are getting stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the intended inputs, expected outputs, and how you would verify that the change meets your needs.
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Relevant examples
+      description: If available, share the workflow steps, affected FDS fields, or links to public examples.
